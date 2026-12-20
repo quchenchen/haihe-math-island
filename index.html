@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+    <meta name="theme-color" content="#83dafa">
+    <meta name="description" content="点开就能玩的海河方块小岛。带上小猫，点亮六站航灯，在游乐码头拼积木、烙饼或画彩窗。">
+    <link rel="icon" href="./gull.svg" type="image/svg+xml">
+    <title>海河数学奇幻岛 · 海河探险记</title>
+  </head>
+  <body>
+    <main id="game">
+      <canvas id="horizon" aria-hidden="true"></canvas>
+      <canvas id="world" aria-hidden="true"></canvas>
+      <section id="pins" aria-label="选择码头"></section>
+      <header id="top"></header>
+      <section id="hud" aria-label="航行操作"></section>
+      <aside id="tips" role="status" aria-live="polite"></aside>
+      <dialog id="popup"></dialog>
+      <div id="boot"><img src="./gull.svg" alt="">正在登岛…</div>
+    </main>
+    <noscript>请在浏览器中打开 JavaScript 后再来乘船。</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,491 @@
+/* Breakfast orders and local passenger charts share the same paper, ink and touch targets. */
+.life-shelf,
+.life-parcel,
+.life-buns,
+.life-graph,
+.life-receipt,
+.life-route,
+.life-ruler,
+.life-strips {
+  width: 100%;
+  margin: 10px auto;
+  font-size: 15px;
+  color: #174054;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+.life-shelf,
+.life-parcel,
+.life-buns {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.life-shelf button,
+.life-strips button,
+.life-scales button,
+.life-stepper button,
+.life-pair button,
+.life-pick {
+  position: relative;
+  color: #20465a;
+  background: #fffdf7;
+  border: 1.5px solid #b6d4da;
+  border-radius: 13px;
+  min-height: 42px;
+  padding: 5px 8px;
+  box-shadow: 0 2px 0 #bad7da;
+  line-height: 1.35;
+  touch-action: manipulation;
+}
+.life-shelf button {
+  min-height: 76px;
+  gap: 5px;
+  padding: 7px 3px;
+  border-color: #e6c58f;
+  box-shadow: 0 2px 0 #e1c292;
+  background: #fff9e8;
+}
+.life-shelf button:nth-child(n + 3) {
+  border-color: #a7d6dd;
+  box-shadow: 0 2px 0 #b1d3dc;
+  background: #f1fcff;
+}
+.life-shelf b {
+  display: block;
+  color: #9c4813;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.life-tickets button {
+  min-height: 87px;
+  background: #fff9e8;
+  border-style: dashed;
+}
+.life-tickets b {
+  font-size: 16px;
+  padding-top: 5px;
+  margin-top: 4px;
+  border-top: 1px dashed #d9bb91;
+}
+.life-shelf button[aria-pressed='true'],
+.life-strips button[aria-pressed='true'],
+.life-scales button[aria-pressed='true'],
+.life-pick[aria-pressed='true'] {
+  color: #054f55;
+  background: #d4f6e4;
+  border-color: #078974;
+  box-shadow:
+    0 2px 0 #078974,
+    inset 0 0 0 1px #078974;
+}
+.life-shelf button[aria-pressed='true']:after,
+.life-strips button[aria-pressed='true']:after {
+  position: absolute;
+  right: 0;
+  top: -5px;
+  content: '✓';
+  border-radius: 100px;
+  width: 20px;
+  height: 20px;
+  text-align: center;
+  line-height: 20px;
+  background: #047a70;
+  color: white;
+  font-size: 14px;
+}
+.life-food {
+  width: min(34%, 59px);
+  height: auto;
+  flex: none;
+  filter: drop-shadow(0 2px 0 #86440918);
+}
+.life-basket,
+.life-moved {
+  font-size: 15px;
+  text-align: center;
+  color: #246679;
+  line-height: 1.5;
+  min-height: 1.5em;
+}
+.life-basket {
+  background: #eaf6f6;
+  padding: 6px 9px;
+  border-radius: 9px;
+  margin: 8px 0 12px;
+}
+.life-receipt {
+  background: #fffae9;
+  border: 1px solid #f1d6a3;
+  box-shadow: 0 2px 0 #ead7b7;
+  padding: 10px 14px;
+  border-radius: 13px;
+  text-align: center;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+}
+.life-receipt strong {
+  color: #8d491b;
+  width: 100%;
+  padding-bottom: 5px;
+  border-bottom: 1px dashed #dbbe8a;
+}
+.life-receipt span {
+  white-space: nowrap;
+}
+.life-buns,
+.life-parcel {
+  padding: 10px;
+  background: #ffe7ba;
+  border: 3px solid #dba451;
+  box-shadow:
+    inset 0 0 0 2px #fff2ce,
+    0 3px 0 #bc8741;
+  border-radius: 18px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+.life-parcel {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.life-buns span,
+.life-parcel span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #fff3d8;
+  border-radius: 8px;
+  padding: 4px 1px;
+  color: #744121;
+  font-size: 14px;
+}
+.life-buns .life-food,
+.life-parcel .life-food {
+  width: min(100%, 56px);
+}
+.life-buns span:not(.life-loaded) .life-food {
+  opacity: 0.14;
+}
+.life-buns .life-loaded {
+  background: #fffcf1;
+}
+.life-stepper,
+.life-pair,
+.life-scales {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin: 11px 0;
+  font-size: 16px;
+}
+.life-stepper output {
+  min-width: 6em;
+  text-align: center;
+}
+.life-stepper button,
+.life-pair button {
+  min-width: 42px;
+  background: #e5f6f6;
+  color: #075a67;
+}
+.life-stepper button[aria-label^='增加'],
+.life-stepper button[aria-label^='减少'],
+.life-pair button {
+  font-size: 21px;
+}
+.life-route {
+  --life-car: 0%;
+  border-radius: 16px;
+  padding: 8px 22px;
+  background: linear-gradient(#d8f2ff, #f6fcfc 64%, #e4f4cf 64%);
+  margin: 6px auto 12px;
+}
+.life-road {
+  position: relative;
+  height: 59px;
+  margin: 0 5px;
+  border-bottom: 4px solid #639187;
+}
+.life-road:before {
+  content: '';
+  display: block;
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: -6px;
+  height: 11px;
+  background: repeating-linear-gradient(90deg, #487879 0 2px, transparent 2px 12.5%);
+  border-right: 2px solid #487879;
+}
+.life-bike {
+  position: absolute;
+  bottom: 2px;
+  left: var(--life-car);
+  width: 48px;
+  transform: translateX(-50%);
+  transition: left 0.18s ease-out;
+}
+.life-bike svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.life-ends {
+  display: flex;
+  justify-content: space-between;
+  margin: 9px -10px 0;
+  gap: 8px;
+  font-size: 14px;
+}
+.life-graph {
+  background: #f7fcfc;
+  border: 1px solid #c2dfe5;
+  border-radius: 14px;
+  padding: 8px 9px 10px;
+}
+.life-caption {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  justify-content: flex-end;
+  font-size: 14px;
+  line-height: 1.4;
+  margin-bottom: 14px;
+}
+.life-topic {
+  margin-right: auto;
+}
+.life-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+}
+.life-key i {
+  display: block;
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+}
+.life-ink0 {
+  background: #118aab;
+}
+.life-ink1 {
+  background: repeating-linear-gradient(135deg, #f69839 0 5px, #ffbf6d 5px 8px);
+}
+.life-plot,
+.life-names {
+  display: flex;
+  margin-left: 27px;
+  gap: 0;
+  position: relative;
+}
+.life-plot {
+  height: clamp(132px, 22svh, 185px);
+  isolation: isolate;
+  border-left: 1.5px solid #91aebb;
+}
+.life-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-bottom: 1px solid #c8dce2;
+  pointer-events: none;
+  z-index: -1;
+}
+.life-line:first-child {
+  border-color: #668a99;
+}
+.life-line span {
+  position: absolute;
+  right: calc(100% + 5px);
+  top: 1px;
+  transform: translateY(-50%);
+  line-height: 1;
+  font-size: 13px;
+  font-weight: 700;
+}
+.life-lane,
+.life-column {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+}
+.life-lane {
+  margin: 0 3px;
+}
+.life-column {
+  align-items: center;
+  flex-direction: column;
+  justify-content: flex-start;
+  margin-top: 6px;
+  gap: 0;
+}
+.life-fill {
+  overflow: hidden;
+  width: 28%;
+  max-width: 36px;
+  border-radius: 4px 4px 0 0;
+  pointer-events: none;
+  position: relative;
+  transition: height 0.18s ease-out;
+}
+.life-fill:only-child {
+  width: 55%;
+  max-width: 55px;
+}
+.life-canvas,
+.life-selectable {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.life-canvas {
+  background: #188ca509;
+}
+.life-canvas:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent calc(100% - 1px), #ffffff6b calc(100% - 1px));
+  background-size: 100% calc(100% / 6);
+  pointer-events: none;
+}
+.life-canvas .life-fill:after {
+  content: '';
+  position: absolute;
+  height: 3px;
+  left: 20%;
+  right: 20%;
+  top: 3px;
+  border-radius: 10px;
+  background: white;
+}
+.life-marked {
+  border-radius: 6px;
+  background: #0e847b15;
+  outline: 2px solid #078974;
+  outline-offset: -2px;
+}
+.life-pick {
+  min-width: min(86%, 96px);
+  min-height: 38px;
+  font-size: 15px;
+  margin-top: 2px;
+}
+.life-pair {
+  gap: 3px;
+  margin: 3px 0 0;
+  width: 100%;
+}
+.life-pair button {
+  width: calc(50% - 3px);
+  max-width: 45px;
+  min-width: 0;
+  font-size: 19px;
+  padding: 0;
+  min-height: 39px;
+}
+.life-measure {
+  font-size: 13px;
+  color: #477082;
+}
+.life-dock {
+  font-size: 15px;
+}
+.life-strips {
+  display: grid;
+  gap: 9px;
+}
+.life-strips button {
+  display: grid;
+  gap: 7px;
+  justify-items: start;
+  justify-content: stretch;
+  text-align: left;
+  padding: 11px 13px;
+}
+.life-cells {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+  background: #a7c7d1;
+  border: 2px solid #a7c7d1;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.life-cells i {
+  height: 25px;
+}
+.life-cells i:not(.life-ink0) {
+  background: #eff8f8;
+}
+.life-ruler {
+  display: flex;
+  justify-content: space-between;
+  background: #fff0c2;
+  box-shadow: inset 0 0 0 2px #e2be7b;
+  border-radius: 11px;
+  padding: 0 5px 9px;
+}
+.life-ruler span {
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+}
+.life-ruler span:before {
+  content: '';
+  display: block;
+  height: 15px;
+  width: 2px;
+  margin: 0 auto 5px;
+  background: #8e652e;
+}
+.life-ruler span:nth-child(6) {
+  border-radius: 7px;
+  background: #ffc75c;
+}
+.life-scales {
+  gap: 7px;
+}
+.life-scales button {
+  flex: 1;
+  max-width: 135px;
+  padding: 4px 3px;
+  white-space: nowrap;
+  font-size: 15px;
+}
+@media (max-width: 440px) {
+  .life-graph {
+    padding: 8px 5px;
+  }
+  .life-caption {
+    gap: 3px 6px;
+    font-size: 13px;
+  }
+  .life-key {
+    font-size: 13px;
+  }
+  .life-shelf,
+  .life-shelf b {
+    font-size: 14px;
+  }
+  .life-plot,
+  .life-names {
+    margin-left: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .life-bike,
+  .life-fill {
+    transition: none;
+  }
+}

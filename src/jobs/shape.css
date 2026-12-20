@@ -1,0 +1,133 @@
+.geo-board {
+  display: block;
+  width: 100%;
+  max-width: 474px;
+  height: auto;
+  flex: none;
+  margin: 8px auto 10px;
+  background: linear-gradient(160deg, #fffefa, #f0faf6);
+  border: 1px solid #cae3df;
+  border-radius: 16px;
+  font-family: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.geo-board text,
+.geo-picks text {
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.geo-touch {
+  cursor: crosshair;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.geo-touch * {
+  pointer-events: none;
+}
+.geo-controls,
+.geo-picks {
+  display: grid;
+  width: 100%;
+  margin: 8px auto 11px;
+  gap: 7px;
+  font-size: 15px;
+  color: #164862;
+}
+.geo-controls {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.geo-controls button,
+.geo-picks button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font: inherit;
+  font-weight: 800;
+  line-height: 1.2;
+  min-width: 0;
+  min-height: 42px;
+  padding: 5px 3px;
+  border: 1.5px solid #b1d9d4;
+  border-radius: 12px;
+  color: inherit;
+  background: #f7fffc;
+  box-shadow: 0 2px 0 #abcfc9;
+  cursor: pointer;
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+.geo-controls button:active,
+.geo-picks button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.geo-controls button[aria-pressed='true'],
+.geo-picks button[aria-pressed='true'] {
+  color: white;
+  background: #066f76;
+  border-color: #03555d;
+  box-shadow: 0 2px 0 #024e56;
+}
+.geo-picks {
+  grid-template-columns: repeat(var(--geo-cols), minmax(0, 1fr));
+}
+.geo-picks button {
+  position: relative;
+  gap: 4px;
+  padding: 5px 4px 7px;
+  flex-direction: column;
+}
+.geo-picks svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #f9fffc;
+  border-radius: 8px;
+  pointer-events: none;
+}
+.geo-picks button[aria-pressed='true']::after {
+  content: '✓';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font: bold 14px/1 system-ui;
+  color: #123e4d;
+  background: #ffdf67;
+}
+@media (hover: hover) {
+  .geo-picks button:hover,
+  .geo-controls button:hover {
+    border-color: #108585;
+    filter: brightness(0.97);
+  }
+}
+@media (max-width: 425px) {
+  .geo-controls,
+  .geo-picks {
+    gap: 5px;
+    font-size: 13px;
+  }
+  .geo-controls button {
+    font-size: clamp(12px, 3.6vw, 14px);
+    padding: 5px 2px;
+  }
+  .geo-picks button {
+    padding: 4px 3px 6px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .geo-board {
+    max-width: 322px;
+  }
+  .geo-controls,
+  .geo-picks {
+    max-width: 374px;
+  }
+}

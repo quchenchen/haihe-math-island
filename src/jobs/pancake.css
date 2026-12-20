@@ -1,0 +1,315 @@
+.pan-shop {
+  width: 100%;
+  min-width: 0;
+  color: #63371d;
+  container-type: inline-size;
+  background: #fff2d7;
+  border: 2px solid #e9c896;
+  border-radius: 19px;
+  padding: 0 10px 10px;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pan-shop::before {
+  content: '';
+  display: block;
+  height: 10px;
+  margin: 0 -10px;
+  background: repeating-linear-gradient(90deg, #e36040 0 25px, #fffdf2 25px 50px);
+  box-shadow: 0 3px 0 #a8552824;
+}
+.pan-stats,
+.pan-tools,
+.pan-iron {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pan-stats {
+  padding: 6px 4px;
+  font-size: 14px;
+  line-height: 24px;
+}
+.pan-stats b {
+  font-size: 18px;
+  color: #935214;
+}
+.pan-stove {
+  position: relative;
+  margin-bottom: 9px;
+  padding-inline: 19px;
+}
+.pan-iron {
+  height: 88px;
+  max-width: 310px;
+  position: relative;
+  margin: auto;
+  justify-content: space-evenly;
+  background: radial-gradient(ellipse at center, #4b5559 0%, #2a353a 95%);
+  border: 4px solid #55504a;
+  border-radius: 50px;
+  box-shadow:
+    inset 0 3px 1px #192429,
+    0 4px 0 #251f20,
+    0 9px 0 #ca582f;
+  isolation: isolate;
+}
+.pan-iron::before,
+.pan-iron::after {
+  position: absolute;
+  content: '';
+  top: calc(50% - 10px);
+  height: 12px;
+  width: 16px;
+  border: 5px solid #4c4440;
+  box-shadow: 0 2px 0 #2e2623;
+  z-index: -1;
+}
+.pan-iron::before {
+  left: -22px;
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
+}
+.pan-iron::after {
+  right: -22px;
+  border-left: 0;
+  border-radius: 0 10px 10px 0;
+}
+.pan-spot {
+  border-radius: 50%;
+  width: 66px;
+  height: 66px;
+  border: 2px dashed #9ea9ac;
+  color: #dee8e9;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+.pan-spot.pan-full {
+  border: 2px solid #eeb559;
+  color: #653416;
+  font-size: 20px;
+  font-weight: 850;
+  background:
+    radial-gradient(ellipse at 20% 24%, #609f36 0 2px, transparent 3px),
+    radial-gradient(ellipse at 61% 14%, #d28930 0 2px, transparent 3px),
+    radial-gradient(ellipse at 86% 62%, #478e3e 0 2px, transparent 3px),
+    radial-gradient(ellipse at 32% 83%, #458b42 0 2px, transparent 3px),
+    radial-gradient(ellipse at 55% 88%, #d6872d 0 2px, transparent 3px),
+    radial-gradient(ellipse at 12% 58%, #de9439 0 2px, transparent 3px),
+    radial-gradient(circle, #fff4c7 28%, #ffdc80 70%);
+  box-shadow:
+    inset 0 2px 0 #fff2ba,
+    0 3px 0 #b87732,
+    0 4px 5px #0b1118;
+}
+.pan-sizzle {
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 23%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff7d4;
+  box-shadow:
+    -23px 9px 0 2px #fff4bd,
+    23px 2px 0 2px #fff,
+    47px -3px 0 3px #fff3,
+    -45px -2px 0 4px #fff7;
+}
+.pan-note {
+  text-align: center;
+  line-height: 1.45;
+  font-size: 14px;
+  padding: 8px 0 6px;
+  min-height: 35px;
+  overflow-wrap: anywhere;
+}
+.pan-plates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.pan-plate {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: center;
+  gap: 5px;
+  background: #fffdf4;
+  border: 1px solid #e4cda1;
+  border-radius: 13px;
+  padding: 4px 3px 7px;
+}
+.pan-plate strong {
+  grid-column: 1/-1;
+  font-size: 14px;
+  line-height: 17px;
+}
+.pan-plate button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 2px solid #c79247;
+  border-radius: 50%;
+  width: min(48px, 100%);
+  aspect-ratio: 1;
+  background: #fff0ba;
+  color: #65421c;
+  font-size: 17px;
+  font-weight: 800;
+  box-shadow: 0 2px 0 #ca9146;
+}
+.pan-plate button[aria-pressed='true'] {
+  background: #007c81;
+  color: white;
+  border-color: #005b68;
+  box-shadow: 0 2px 0 #005863;
+}
+.pan-plate button:disabled {
+  opacity: 1;
+  color: #723d1f;
+  background: #f6b857;
+  border-color: #d98531;
+  box-shadow: inset 0 2px 0 #ffde89;
+}
+.pan-plate button:disabled::after {
+  content: '✓';
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: white;
+  background: #238448;
+}
+.pan-plate.pan-done {
+  background: #e5f4dc;
+  border-color: #95c498;
+}
+.pan-tools {
+  margin: 10px 0 2px;
+  gap: 7px;
+}
+.pan-tools button {
+  min-width: 0;
+  min-height: 46px;
+  padding: 6px 10px;
+  border-radius: 13px;
+  color: #744326;
+  background: #fffdf8;
+  box-shadow: 0 3px 0 #c49b67;
+  border: 2px solid #dab17a;
+  font-size: 15px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.pan-tools [data-bake] {
+  flex: 1;
+  color: white;
+  background: #bd481d;
+  border-color: #a33917;
+  box-shadow: 0 3px 0 #913713;
+  font-size: 17px;
+  font-weight: 800;
+  gap: 6px;
+}
+.pan-tools [data-bake] small {
+  font-size: 13px;
+  font-weight: 700;
+}
+.pan-shop button:focus-visible {
+  outline: 3px solid #145577;
+  outline-offset: 2px;
+}
+.pan-ticket {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 2px dashed #e3bd87;
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.pan-ticket span {
+  flex: 1;
+  min-width: max-content;
+  display: grid;
+  justify-items: center;
+  padding: 4px 6px;
+  background: #fffdfa;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.pan-ticket small {
+  font-size: 11px;
+  font-weight: 600;
+  color: #866741;
+}
+.pan-ticket .pan-gap {
+  background: #ffe1ce;
+  color: #973210;
+}
+@container (max-width:310px) {
+  .pan-stats {
+    font-size: 13px;
+    padding-inline: 0;
+  }
+  .pan-stats b {
+    font-size: 16px;
+  }
+  .pan-iron {
+    height: 77px;
+  }
+  .pan-spot {
+    width: 57px;
+    height: 57px;
+  }
+  .pan-note {
+    min-height: 47px;
+    padding: 6px 0 4px;
+  }
+  .pan-plates {
+    gap: 5px;
+  }
+  .pan-plate {
+    gap: 4px;
+    padding: 4px 2px 7px;
+  }
+  .pan-plate button {
+    font-size: 15px;
+    min-height: 36px;
+    border-radius: 14px;
+  }
+  .pan-tools button {
+    padding-inline: 7px;
+    font-size: 14px;
+  }
+  .pan-tools [data-bake] {
+    font-size: 16px;
+    gap: 3px;
+  }
+  .pan-tools [data-bake] small {
+    font-size: 12px;
+  }
+}
+@container (max-width:230px) {
+  .pan-plates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pan-tools button {
+    padding-inline: 4px;
+  }
+  .pan-tools [data-bake] {
+    flex-wrap: wrap;
+  }
+}

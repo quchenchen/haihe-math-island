@@ -1,0 +1,39 @@
+{
+  "name": "haihe-island",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/offline.mjs",
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "start": "node scripts/serve.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:route": "node tests/route.mjs",
+    "test:methods": "node --experimental-strip-types tests/methods-browser.mjs",
+    "start:share": "node scripts/share-server.mjs",
+    "test:share": "node tests/share-browser.mjs"
+  },
+  "dependencies": {
+    "lucide": "^0.562.0",
+    "three": "^0.182.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.182.0",
+    "playwright-core": "1.58.2",
+    "prettier": "3.6.2",
+    "qrcode": "1.5.4",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.1"
+  },
+  "license": "MIT",
+  "description": "海河数学奇幻岛 · 用搭建、摆渡和解谜练习四年级数学的触屏浏览器游戏",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/quchenchen/haihe-math-island.git"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

@@ -1,0 +1,33 @@
+# Dependencies, local build and generated data
+node_modules/
+dist/
+.DS_Store
+test-results/
+coverage/
+*.log
+*.tsbuildinfo
+手机扫码试玩.png
+海河数学奇幻岛-单机版.html
+
+# Local materials, original worksheets, videos and delivery packages
+/output/
+/tmp/
+/分享/
+/scripts/make-post.mjs
+/scripts/mix-game.mjs
+/scripts/record-game.mjs
+*.pdf
+*.docx
+*.zip
+*.mp4
+
+# Local environment, invitation state and game saves
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.haihe-share/
+invite.txt
+本机邀请信息.txt
+海河数学奇幻岛-进度*.json

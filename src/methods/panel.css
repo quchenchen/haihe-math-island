@@ -1,0 +1,518 @@
+button.method-link {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  white-space: nowrap;
+  background: #e2edff;
+  color: #255287;
+  border-radius: 12px;
+  min-height: 37px;
+  padding: 6px 10px;
+  font-size: 14px;
+  font-weight: 800;
+  gap: 5px;
+  box-shadow: 0 2px #c4d6ef;
+}
+.task-route .method-link {
+  margin-left: auto;
+}
+.task-route > span {
+  line-height: 1.45;
+}
+.task-route > svg {
+  flex: none;
+}
+.is-task .atlas-title {
+  margin-bottom: 6px;
+}
+.is-task .task-route {
+  margin-bottom: 8px;
+}
+.think-next {
+  display: block;
+  margin: 8px 0 0;
+}
+.method-reflect {
+  border-top: 1px dashed #b1d1da;
+  margin: 14px 0 0;
+  padding: 11px 0 0;
+}
+.method-reflect > div {
+  display: flex;
+  align-items: center;
+  color: #116d79;
+  gap: 6px;
+  font-size: 15px;
+}
+.method-reflect .method-link {
+  margin-left: auto;
+}
+.method-reflect p,
+.sheet .method-reflect p {
+  font-size: 15px;
+  line-height: 1.57;
+  font-weight: 620;
+  margin: 7px 0 0;
+  text-align: left;
+  color: #1b4259;
+}
+#thinking {
+  width: min(480px, 94vw);
+  max-height: 93vh;
+  max-height: 93dvh;
+  overflow: hidden;
+  background: #fffef7;
+  border: 3px solid white;
+  border-radius: 25px;
+  box-shadow:
+    0 6px #a0d6d9,
+    0 20px 70px #0625334d;
+}
+#thinking::backdrop {
+  background: #0a344f75;
+  backdrop-filter: blur(2px);
+}
+#thinking .think-frame {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(93vh - 6px);
+  max-height: calc(93dvh - 6px);
+}
+.think-head,
+.think-head > div,
+.think-name,
+.think-example summary,
+.think-step {
+  display: flex;
+  align-items: center;
+}
+.think-head {
+  background: #eff8fa;
+  justify-content: space-between;
+  padding: 9px 15px 9px 19px;
+  gap: 8px;
+  flex: none;
+}
+.think-head > div {
+  color: #0a697a;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 14px;
+  min-width: 0;
+}
+.think-head > div svg {
+  flex: none;
+}
+.think-head > div b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 650;
+  color: #47677c;
+}
+.think-head button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #daecee;
+  color: #165274;
+  flex: none;
+}
+.think-content {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 15px 20px 5px;
+  scrollbar-width: thin;
+}
+.think-name {
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.think-name img {
+  width: 51px;
+  height: 48px;
+  object-fit: contain;
+}
+.think-name h2 {
+  font-size: 22px;
+  line-height: 1.3;
+  color: #134561;
+}
+.think-rest:focus {
+  outline: none;
+}
+.think-step {
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px 0 11px;
+}
+.think-step i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  font-size: 17px;
+  font-style: normal;
+  font-weight: 850;
+  color: #146066;
+  background: #b9f0df;
+  box-shadow: 0 2px #8cd9c2;
+  border-radius: 10px;
+}
+.think-rest .think-step:first-child i {
+  background: #ffdf83;
+  color: #86510c;
+  box-shadow: 0 2px #f5c14d;
+}
+.think-rest .think-step:nth-child(2) i {
+  background: #d5e7ff;
+  color: #2c5394;
+  box-shadow: 0 2px #adcdf5;
+}
+.think-step h3,
+.think-summary h3 {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #125877;
+}
+#thinking p {
+  font-size: 16px;
+  line-height: 1.64;
+  font-weight: 560;
+  color: #204157;
+  overflow-wrap: anywhere;
+  margin-top: 4px;
+}
+#thinking .think-choose p {
+  font-size: 13px;
+  margin-top: 9px;
+  text-align: center;
+  color: #51697c;
+}
+.think-choose {
+  margin-top: 8px;
+  border-radius: 16px;
+  background: #eef5ff;
+  padding: 11px 10px 10px;
+}
+.think-choose button {
+  display: flex;
+  margin: auto;
+  font-size: 16px;
+  background: #d9e9ff;
+  color: #204e83;
+  border-radius: 13px;
+  min-height: 44px;
+  width: 100%;
+  box-shadow: 0 2px #b8d4f5;
+}
+.think-example {
+  background: #fff0c5;
+  border-radius: 15px;
+  margin: 9px 0 5px;
+  padding: 0 13px;
+  color: #80500d;
+}
+.think-example summary {
+  list-style: none;
+  cursor: pointer;
+  gap: 8px;
+  min-height: 46px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.think-example summary::-webkit-details-marker {
+  display: none;
+}
+.think-example summary svg:last-child {
+  margin-left: auto;
+}
+.think-example[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+#thinking .think-example p {
+  padding: 0 2px 13px;
+  margin-top: 0;
+  font-size: 15px;
+  color: #644414;
+}
+.think-summary {
+  padding: 11px 14px 13px;
+  background: #dbf4ed;
+  border-radius: 15px;
+  margin: 12px 0 5px;
+}
+#thinking .think-summary p {
+  white-space: pre-line;
+  font-size: 15px;
+}
+#thinking footer {
+  flex: none;
+  padding: 11px 19px 17px;
+}
+#thinking footer button {
+  width: 100%;
+  background: linear-gradient(#ffde6c, #ffc332);
+  color: #714312;
+  box-shadow: 0 4px #df8913;
+  border-radius: 16px;
+  min-height: 46px;
+  font-size: 16px;
+  font-weight: 800;
+}
+#atlas .method-aux {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin: 9px 0 12px;
+  color: #3f636e;
+  font-size: 14px;
+}
+.method-shelf {
+  margin: 11px 0 16px;
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  gap: 8px;
+  font-size: 15px;
+  background: #dfeeff;
+  border-radius: 14px;
+  box-shadow: 0 3px #c3d9ee;
+  color: #1d5286;
+  padding: 12px;
+}
+.method-shelf span {
+  font-size: 13px;
+  margin-left: auto;
+}
+.ideas-section {
+  margin: 8px 0;
+  border-radius: 15px;
+  background: #edf5f3;
+  overflow: hidden;
+}
+.ideas-section summary {
+  list-style: none;
+  padding: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  color: #185369;
+  gap: 8px;
+  font-size: 16px;
+}
+.ideas-section summary::-webkit-details-marker {
+  display: none;
+}
+.ideas-section summary svg:last-child {
+  margin-left: auto;
+}
+.ideas-section[open] summary svg:last-child {
+  transform: rotate(90deg);
+}
+.ideas-section button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  background: #fff;
+  padding: 10px 12px;
+  min-height: 46px;
+  border-bottom: 1px solid #e4edee;
+  font-size: 15px;
+}
+.ideas-section button small {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #477079;
+  flex: 0 0 32%;
+}
+.ideas-section button svg {
+  margin-left: auto;
+  flex: none;
+  color: #508986;
+}
+.ideas-section button span {
+  line-height: 1.4;
+}
+#top nav .ferry-method {
+  pointer-events: auto;
+  min-height: 43px;
+  border-radius: 32px;
+  padding: 7px 15px;
+  background: #e4f1ff;
+  box-shadow: var(--shade);
+  font-size: 15px;
+}
+body.build .ferry-method .on-boat,
+body:not(.build) .ferry-method .on-land {
+  display: none;
+}
+#popup .dispatch-context {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  margin-bottom: 8px;
+}
+#popup .dispatch-context .order {
+  min-height: 0;
+}
+#popup .dispatch-context button {
+  align-self: flex-start;
+}
+#popup .dispatch-review:empty {
+  display: none;
+}
+#popup .dispatch-review:not(:empty) {
+  margin-bottom: 14px;
+}
+#popup .dispatch-review > p {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0d6573;
+}
+@media (max-width: 815px) {
+  #top nav .ferry-method {
+    font-size: 13px;
+    padding: 6px 10px;
+    min-height: 39px;
+  }
+  #top nav .ferry-method span {
+    display: none;
+  }
+  #top nav .ferry-method:after {
+    content: '思路';
+  }
+}
+@media (max-width: 615px) {
+  .task-route {
+    gap: 5px;
+  }
+  button.method-link {
+    font-size: 13px;
+    padding: 6px 9px;
+  }
+  .method-reflect > div {
+    font-size: 14px;
+  }
+  .think-content {
+    padding: 12px 15px 4px;
+  }
+  .think-name {
+    gap: 10px;
+    margin-bottom: 5px;
+  }
+  .think-name img {
+    width: 45px;
+    height: 43px;
+  }
+  .think-name h2 {
+    font-size: 20px;
+  }
+  .think-step {
+    gap: 10px;
+    padding: 9px 0;
+  }
+  .think-step i {
+    width: 27px;
+    height: 27px;
+    border-radius: 9px;
+  }
+  .think-head {
+    padding: 8px 10px 8px 13px;
+  }
+  .think-head > div {
+    font-size: 13px;
+  }
+  #thinking footer {
+    padding: 9px 15px 15px;
+  }
+}
+@media (max-width: 389px) {
+  #top nav .ferry-method {
+    min-height: 36px;
+    font-size: 13px;
+    gap: 3px;
+    padding-inline: 9px;
+  }
+  .method-reflect > div {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .method-reflect button {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+  .task-route > svg {
+    display: none;
+  }
+  .task-route .method-link {
+    font-size: 12px;
+    padding: 5px 8px;
+    gap: 4px;
+  }
+  .think-name h2 {
+    font-size: 19px;
+  }
+  #thinking p {
+    font-size: 15px;
+  }
+  .think-step h3 {
+    font-size: 15px;
+  }
+  .method-shelf {
+    padding: 10px;
+    font-size: 14px;
+  }
+  .method-shelf span {
+    font-size: 12px;
+  }
+}
+@media (max-width: 355px) {
+  #top nav .ferry-method {
+    padding-inline: 7px;
+  }
+  #top nav .ferry-method svg {
+    display: none;
+  }
+  #top > [data-act='island'] {
+    padding-inline: 5px;
+    gap: 2px;
+  }
+}
+@media (max-height: 500px) {
+  .think-head {
+    padding-block: 4px;
+  }
+  .think-head button {
+    width: 32px;
+    height: 32px;
+  }
+  .think-content {
+    padding: 7px 17px;
+  }
+  .think-name img {
+    width: 33px;
+    height: 30px;
+  }
+  .think-name h2 {
+    font-size: 18px;
+  }
+  #thinking footer {
+    padding: 4px 14px 11px;
+  }
+  #thinking footer button {
+    min-height: 39px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #thinking::backdrop {
+    backdrop-filter: none;
+  }
+}

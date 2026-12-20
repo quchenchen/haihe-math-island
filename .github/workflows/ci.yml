@@ -23,6 +23,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: npm run guide:check
       - run: npm run build
       - name: Check standalone distribution
         run: |

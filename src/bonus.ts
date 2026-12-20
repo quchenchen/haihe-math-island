@@ -1,4 +1,4 @@
-import { numberField, choices, type Job } from './jobs/types'
+import { numberField, choices, type Job } from './jobs/types.ts'
 export const extraNames = ['一亿张纸有多高', '宝藏在哪里', '鸡兔同笼', '海河灯会']
 export function extra(i: number): Job {
   if (i === 0)

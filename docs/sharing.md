@@ -4,6 +4,12 @@
 
 [微信外部链接内容管理规范](https://weixin.qq.com/cgi-bin/readtemplate?t=weixin_external_links_content_management_specification)第 2.2 条涉及强制、诱导关注。请保留家长直接邀请的渠道，不要在对外宣传中要求关注后才能玩，也不要设置关注换奖励。
 
+## 家长看到的入口
+
+<p align="center"><img src="images/guide/invite.jpg" width="330" alt="分享版的家长入口，包含邀请码输入栏和进入小岛按钮"></p>
+
+有邀请链接时，打开链接会自动核对邀请，成功后直接进入小岛。如果看到图里的输入框，请把收到的完整邀请码填进去，保留短横线，再点「进入小岛」。图中使用未配置公众号的空白示例，不含实际邀请码。
+
 ## 先在本机试一次
 
 首次运行可按下方顺序准备。已有依赖和最新构建时，可直接执行最后一行。在 Mac 上也可双击“启动公众号分享版.command”。

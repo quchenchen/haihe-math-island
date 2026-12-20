@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>海河数学奇幻岛 · 图解手册</title>
+  <style>
+    :root {
+      --ink:#143f49; --teal:#086e69; --deep:#095956; --muted:#496671; --line:#d7e8e6;
+      --mint:#e4f6f0; --warm:#fff6d8; --gold:#ffcc52; --head:78px;
+      --pad:clamp(20px,3.25vw,54px); --max:1470px;
+      font: 16px/1.65 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+      color:var(--ink); background:white;
+    }
+    *{box-sizing:border-box}
+    body,h1,h2,h3,p,figure,ul{margin:0}
+    button,input,select{font:inherit;color:inherit}
+    button,summary,select{cursor:pointer;touch-action:manipulation}
+    button{background:none;border:none;padding:0;line-height:1.35}
+    button:disabled{opacity:.4;cursor:default;box-shadow:none}
+    button,summary,select,input{-webkit-tap-highlight-color:transparent}
+    :focus-visible{outline:3px solid #ab6304;outline-offset:3px}
+    [hidden]{display:none!important}
+    svg{display:block;flex:none}
+    .ico{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .row{display:flex;align-items:center;gap:8px}
+    .mast{background:#fff;position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line)}
+    .head{max-width:var(--max);margin:auto;height:var(--head);padding:0 var(--pad);justify-content:space-between}
+    .logo{gap:13px;line-height:1.2}
+    .sail{width:57px;height:57px}
+    .logo b{font-size:21px;letter-spacing:.02em;color:var(--deep);font-weight:850}
+    .logo span{font-size:17px;font-weight:700;color:#456b70;padding-left:14px;border-left:1px solid #c6dcd9}
+    .pager{gap:12px}
+    .pager button,.smallBtn{display:inline-flex;justify-content:center;align-items:center;gap:5px;font-size:15px;font-weight:750;min-height:43px;border:1px solid #b5d8d5;background:#fff;color:var(--teal);border-radius:13px;padding:7px 15px}
+    .pager .next{color:white;background:var(--teal);border-color:var(--teal);box-shadow:0 3px 0 #084c4b}
+    .pager button:not(:disabled):active,.smallBtn:active{transform:translateY(2px);box-shadow:none}
+    .pager .ico{width:18px}
+    .position{min-width:88px;display:flex;align-items:baseline;justify-content:center;gap:6px;color:var(--muted);font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
+    .position b{font-size:20px;color:var(--teal);font-weight:850}
+    .position span{color:#8aa8a8}
+    #openIndex{display:none}
+    .layout{display:grid;grid-template-columns:clamp(242px,21vw,302px) minmax(0,1fr);max-width:var(--max);padding:0 var(--pad);margin:auto}
+    #rail{position:sticky;top:calc(var(--head) + 1px);height:calc(100vh - var(--head) - 1px);height:calc(100dvh - var(--head) - 1px);border-right:1px solid var(--line);padding:25px 20px 10px 0}
+    #index{display:flex;flex-direction:column;height:100%;gap:12px;min-height:0}
+    .indexTop{justify-content:space-between}
+    #index h2{font-size:20px;color:var(--deep);font-weight:830}
+    .indexTop button,.closeImg{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:50%;background:#edf6f4;color:var(--deep)}
+    #rail .indexTop button{display:none}
+    .search,.select{position:relative;display:flex;align-items:center;color:var(--muted)}
+    .search svg,.select svg{position:absolute;left:12px;width:19px;pointer-events:none}
+    #search,#chapter{width:100%;border:1px solid #c5dcdb;border-radius:12px;background:#fff;padding:9px 10px 9px 39px;min-width:0;color:var(--ink);font-size:16px;line-height:1.5}
+    #search::placeholder{font-size:14px;color:#5a767d}
+    #chapter{appearance:none;-webkit-appearance:none;font-weight:680;background:#f0f8f5;padding-right:32px}
+    .select svg:last-child{left:auto;right:10px;width:17px}
+    .results{justify-content:space-between;color:var(--muted);font-size:13px;margin:0 3px}
+    #reset{font-size:14px;color:var(--teal);font-weight:700;padding:4px 0}
+    #list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bad8d2 transparent;padding:1px 4px 20px 1px}
+    #list p{font-size:13px;color:var(--muted);font-weight:750;margin:14px 9px 7px}
+    #list p:first-child{margin-top:2px}
+    #list button{width:100%;font-size:15px;display:flex;text-align:left;align-items:baseline;gap:10px;min-height:43px;padding:10px 9px;border-radius:10px;margin:1px 0;line-height:1.5;font-weight:600;overflow-wrap:anywhere}
+    #list button:focus-visible{outline-offset:-3px}
+    #list button span{font-size:13px;font-weight:700;color:#698488;font-variant-numeric:tabular-nums;flex:none}
+    #list button[aria-current]{background:var(--mint);color:var(--deep);font-weight:820;box-shadow:inset 3px 0 var(--teal)}
+    #list button[aria-current] span{color:var(--teal)}
+    #list .empty{color:var(--muted);font-weight:500;font-size:15px;background:#f4faf8;border-radius:13px;padding:15px;margin:0}
+    #reader{min-width:0;padding:clamp(20px,2.2vw,34px) 0 50px clamp(23px,2.8vw,44px)}
+    .eyebrow{font-size:14px;font-weight:750;color:var(--teal);flex-wrap:wrap;gap:8px 12px}
+    #station{display:inline-flex;gap:6px;align-items:center;background:var(--mint);padding:3px 12px;border-radius:9px}
+    #station .ico{width:16px}
+    #number{color:#627c81;font-variant-numeric:tabular-nums}
+    #showAll{font-size:14px;font-weight:750;color:var(--teal);padding:6px 9px;border-radius:9px;background:#eef7f4;margin-left:auto;gap:4px}
+    #showAll .ico{width:15px;height:15px}
+    h1{font-size:clamp(28px,2.45vw,38px);font-weight:850;line-height:1.3;margin:10px 0 8px;letter-spacing:.015em}
+    .route{align-items:flex-start;color:var(--muted);font-size:15px;gap:8px;line-height:1.55}
+    .route svg{width:18px;height:18px;margin-top:3px;color:#378680}
+    .columns{margin-top:23px;display:grid;grid-template-columns:minmax(0, .92fr) minmax(0,1.08fr);gap:clamp(23px,2.35vw,39px);align-items:start}
+    .columns>*{min-width:0}
+    .photo{background:#edfaf6;border:1px solid #c9e6de;border-radius:21px;padding:12px 12px 0}
+    #zoom{width:100%;display:flex;align-items:center;flex-direction:column;cursor:zoom-in;border-radius:13px}
+    #photo{display:block;width:auto;height:auto;max-width:100%;max-height:clamp(450px,64vh,730px);border-radius:14px;box-shadow:0 2px 8px #12484912}
+    .enlarge{color:var(--teal);font-weight:730;font-size:14px;justify-content:center;padding:11px 4px;gap:6px}
+    .enlarge .ico{width:18px;height:18px}
+    .problem{margin:18px 3px 0;color:var(--muted);line-height:1.8;font-size:16px}
+    .problem b{color:var(--teal);margin-right:7px}
+    .action{padding:17px 21px 19px;background:var(--warm);border-radius:18px;position:relative}
+    h2{line-height:1.45;font-weight:830}
+    .action h2{font-size:18px;color:#785211;gap:8px}
+    .action p{margin-top:6px;color:#574115;line-height:1.8;font-weight:560}
+    .method{margin-top:24px}
+    .method h2{font-size:clamp(20px,1.66vw,25px);color:var(--deep);display:flex;align-items:center;gap:10px;line-height:1.4}
+    .method h2 .ico{width:24px;height:24px}
+    .steps{list-style:none;padding:0;margin:17px 0 0}
+    .steps li{position:relative;display:grid;grid-template-columns:31px minmax(0,1fr);gap:12px;padding-bottom:17px}
+    .steps li:not(:last-child)::before{content:"";position:absolute;inset:32px auto 2px 15px;border-left:2px dotted #b6d9d1}
+    .steps i{border-radius:50%;width:31px;height:31px;font:800 16px/31px system-ui,sans-serif;text-align:center;background:var(--mint);color:var(--teal)}
+    .steps li:nth-child(2) i{background:#ffebad;color:#805217}
+    .steps li:nth-child(3) i{background:#ddebfb;color:#285a8c}
+    .steps h3{font-size:17px;line-height:30px;font-weight:780}
+    .steps p{line-height:1.78;margin-top:2px;color:#345560}
+    details{border:1px solid #c6e3dc;border-radius:14px;color:var(--deep);background:#f5fbf8}
+    summary{display:flex;align-items:center;gap:9px;list-style:none;font-weight:750;padding:13px 16px;border-radius:14px}
+    summary::-webkit-details-marker{display:none}
+    summary svg:last-child{margin-left:auto}
+    details[open] summary svg:last-child{transform:rotate(180deg)}
+    details p{padding:0 16px 16px;line-height:1.8;color:#345660}
+    .question{align-items:flex-start;margin:20px 2px 0;gap:12px}
+    .question .ico{margin-top:2px;width:25px;height:25px;color:var(--teal)}
+    .question h3{color:var(--teal);font-size:16px;font-weight:800}
+    .question p{font-weight:570;margin-top:3px;line-height:1.75}
+    #reader p{overflow-wrap:anywhere}
+    dialog{padding:0;border:0;margin:auto;color:var(--ink);overscroll-behavior:contain}
+    dialog::backdrop{background:#082e38a6}
+    body.locked{overflow:hidden}
+    #drawer{width:min(390px,93vw);height:100vh;height:100dvh;max-height:none;max-width:none;margin:0 auto 0 0;border-radius:0 22px 22px 0;padding:max(14px,env(safe-area-inset-top)) 19px max(16px,env(safe-area-inset-bottom));overflow:hidden}
+    #viewer{background:#082f39;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden}
+    #viewer[open]{display:flex;flex-direction:column}
+    .viewHead{justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) 16px 11px;color:white;flex:none;gap:12px}
+    #zoomName{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .closeImg{background:#ffffff1c;color:white}
+    #pan{overflow:auto;overscroll-behavior:contain;display:flex;min-height:0;flex:1;padding:6px 12px max(14px,env(safe-area-inset-bottom))}
+    #magnified{margin:auto;display:block;flex:none;max-width:100%;max-height:100%;border-radius:10px;cursor:zoom-in}
+    #magnified.large{max-height:none;max-width:none;cursor:zoom-out}
+    #size{border:1px solid #ffffff65;color:white;background:transparent;flex:none;min-height:38px;border-radius:11px;padding:6px 12px;font-size:14px;font-weight:700;margin-left:auto}
+    @media(hover:hover){
+      #list button:not([aria-current]):hover,.smallBtn:hover,.pager button:not(:disabled):not(.next):hover{background:#eff8f6}
+      .next:hover{filter:brightness(1.07)}
+      #zoom:hover .enlarge{color:#00514f;text-decoration:underline}
+      summary:hover{background:#e9f7f1}
+    }
+    @media(max-width:1120px){
+      #rail{display:none}
+      .layout{display:block;max-width:1000px}
+      #reader{padding-left:0}
+      #openIndex{display:flex}
+      .head{gap:17px}
+      .pager{margin-left:auto}
+    }
+    @media(max-width:760px){
+      :root{--head:65px;--pad:17px}
+      .head{gap:8px}
+      .logo{gap:8px}
+      .logo b{font-size:17px}
+      .logo span{font-size:14px;border:0;padding:0}
+      .sail{width:43px;height:43px}
+      #openIndex{margin-left:auto;padding:5px 10px;font-size:14px;min-height:39px}
+      .pager{position:fixed;bottom:0;left:0;right:0;z-index:2;justify-content:center;padding:10px var(--pad) max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line);box-shadow:0 -4px 16px #16443609;background:white;gap:12px}
+      .pager button{flex:1;max-width:220px;padding:7px 6px}
+      .position{min-width:70px}
+      .position b{font-size:18px}
+      #reader{max-width:540px;margin:auto;padding:19px 0 calc(95px + env(safe-area-inset-bottom))}
+      h1{font-size:26px}
+      .route{font-size:14px}
+      .columns{margin-top:16px;grid-template-columns:100%;gap:18px}
+      .photo{padding:9px 9px 0;border-radius:18px}
+      #photo{max-height:none;max-width:min(100%,427px)}
+      .enlarge{padding:9px 2px}
+      .problem{margin:12px 2px 0;font-size:15px}
+      .action{padding:15px 17px}
+      .method{margin-top:20px}
+      .steps li{gap:10px}
+      .steps li:last-child{padding-bottom:13px}
+      .question{margin-top:17px}
+      .eyebrow{font-size:13px}
+    }
+    @media(max-width:460px){
+      .logo{display:grid;grid-template-columns:auto 1fr;gap:2px 7px}
+      .logo .sail{grid-row:span 2}
+      .logo span{font-size:13px;letter-spacing:.1em}
+      .logo b{font-size:16px}
+    }
+    @media(max-width:354px){
+      :root{--pad:11px}
+      .sail{width:36px;height:36px}
+      .logo b{font-size:15px}
+      .pager{gap:7px}
+      #openIndex{padding:4px 8px}
+      .pager .ico{width:15px}
+    }
+    @media(max-height:500px) and (orientation:landscape){
+      :root{--head:54px}
+      .sail{height:40px}
+      .pager{padding-top:6px;padding-bottom:6px}
+      #reader{padding-top:14px}
+      .indexTop button{height:34px;width:34px}
+      #drawer{padding-block:8px}
+      #index{gap:6px}
+    }
+  </style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="icon-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="icon-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="icon-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="icon-find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></symbol>
+    <symbol id="icon-list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.4M3 12h.4M3 19h.4"/></symbol>
+    <symbol id="icon-location" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+    <symbol id="icon-route" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.6"/><circle cx="19" cy="6" r="2.6"/><path d="M8 18h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/></symbol>
+    <symbol id="icon-zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M7 10h6M10 7v6M15 15l6 6"/></symbol>
+    <symbol id="icon-hand" viewBox="0 0 24 24"><path d="M7 12V5a1.8 1.8 0 0 1 3.6 0v6-2a1.75 1.75 0 0 1 3.5 0v2-1a1.75 1.75 0 0 1 3.5 0v2-1a1.7 1.7 0 0 1 3.4 0v4c0 4-3 7-7 7h-2c-2 0-3-1-4-3l-5-6c-1-2 1-4 3-2l2 2"/><path d="M3 5A5.5 5.5 0 0 1 5 1.5M13 2a5 5 0 0 1 1 3"/></symbol>
+    <symbol id="icon-chat" viewBox="0 0 24 24"><path d="M20 5c-4-3-12-3-16 0-3 3-3 9 0 12l-1 5 5-3c4 1 9 .5 12-2 3-3 3-9 0-12Z"/><path d="M9.7 9a2.4 2.4 0 1 1 3 2.3q-.7.2-.7 1.6M12 16h.01"/></symbol>
+  </defs>
+</svg>
+
+<header class="mast">
+  <div class="head row">
+    <div class="logo row">
+      <svg class="sail" viewBox="0 0 62 62" aria-hidden="true">
+        <rect x="1" y="1" width="60" height="60" rx="21" fill="#dff6ef"/>
+        <circle cx="44" cy="16" r="7.5" fill="#ffcc48"/>
+        <g stroke="#135358" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.4">
+          <path d="M27 9v30" fill="none"/>
+          <path d="M27 11c-8 6-13 14-16 21h16Z" fill="#fff"/>
+          <path d="M32 19c8 4 12 9 15 14H32Z" fill="#ffbf40"/>
+          <path d="m9 38 44-1-7 9-28 1Z" fill="#199b91"/>
+          <path d="M12 48q5 5 10 0 5 5 10 0 5 5 10 0 5 5 9 0" stroke="#136e78" fill="none"/>
+          <path d="M27 9h10l-5 4 5 3H27Z" fill="#ff895c"/>
+        </g>
+      </svg>
+      <b>海河数学奇幻岛</b><span>图解手册</span>
+    </div>
+    <button class="smallBtn" id="openIndex" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#icon-list"/></svg>目录查找</button>
+    <nav class="pager row" aria-label="翻页">
+      <button id="prev"><svg class="ico" aria-hidden="true"><use href="#icon-prev"/></svg>上一项</button>
+      <div class="position" aria-live="polite"><b id="current"></b><span>/</span><output id="total"></output></div>
+      <button class="next" id="next">下一项<svg class="ico" aria-hidden="true"><use href="#icon-next"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<noscript><p style="margin:2rem auto;max-width:35em;padding:1em">请用支持 JavaScript 的浏览器打开这份离线图解手册。</p></noscript>
+<div class="layout">
+  <aside id="rail" aria-label="图解目录">
+    <div id="index">
+      <div class="indexTop row">
+        <h2 id="indexName">图解目录</h2>
+        <button id="closeIndex" aria-label="关闭目录"><svg class="ico" aria-hidden="true"><use href="#icon-close"/></svg></button>
+      </div>
+      <label class="search">
+        <svg class="ico" aria-hidden="true"><use href="#icon-find"/></svg>
+        <input type="search" id="search" placeholder="搜题名、知识点或编号" aria-label="搜题名、知识点或编号" autocomplete="off">
+      </label>
+      <label class="select">
+        <svg class="ico" aria-hidden="true"><use href="#icon-book"/></svg>
+        <select id="chapter" aria-label="按章节选择"><option value="">全部章节</option></select>
+        <svg class="ico" aria-hidden="true"><use href="#icon-down"/></svg>
+      </label>
+      <div class="results row"><span id="count" role="status"></span><button id="reset">重置筛选</button></div>
+      <div id="list" aria-label="图解条目"></div>
+    </div>
+  </aside>
+
+  <main id="reader">
+    <div class="eyebrow row">
+      <span id="station"><svg class="ico" aria-hidden="true"><use href="#icon-location"/></svg><span id="category"></span></span>
+      <span id="number"></span>
+      <button class="row" id="showAll" hidden><svg class="ico" aria-hidden="true"><use href="#icon-close"/></svg>清除筛选</button>
+    </div>
+    <h1 id="title"></h1>
+    <p class="route row"><svg class="ico" aria-hidden="true"><use href="#icon-route"/></svg><span id="route"></span></p>
+    <div class="columns">
+      <div>
+        <figure class="photo">
+          <button type="button" id="zoom" aria-haspopup="dialog">
+            <img id="photo" alt="">
+            <span class="enlarge row"><svg class="ico" aria-hidden="true"><use href="#icon-zoom"/></svg>点图放大</span>
+          </button>
+        </figure>
+        <p class="problem"><b>题目</b><span id="prompt"></span></p>
+      </div>
+      <div>
+        <section class="action">
+          <h2 class="row"><svg class="ico" aria-hidden="true"><use href="#icon-hand"/></svg>动手试一试</h2>
+          <p id="action"></p>
+        </section>
+        <section class="method">
+          <h2><svg class="ico" aria-hidden="true"><use href="#icon-book"/></svg><span id="name"></span></h2>
+          <ol class="steps">
+            <li><i aria-hidden="true">1</i><div><h3>先观察</h3><p id="observe"></p></div></li>
+            <li><i aria-hidden="true">2</i><div><h3>怎么做</h3><p id="solve"></p></div></li>
+            <li><i aria-hidden="true">3</i><div><h3>查一查</h3><p id="check"></p></div></li>
+          </ol>
+        </section>
+        <details id="exampleBox">
+          <summary><svg class="ico" aria-hidden="true"><use href="#icon-book"/></svg>换个例子看一看<svg class="ico" aria-hidden="true"><use href="#icon-down"/></svg></summary>
+          <p id="example"></p>
+        </details>
+        <section class="question row">
+          <svg class="ico" aria-hidden="true"><use href="#icon-chat"/></svg>
+          <div><h3>想一想，说一说</h3><p id="reflect"></p></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<dialog id="drawer" aria-labelledby="indexName"></dialog>
+<dialog id="viewer" aria-labelledby="zoomName">
+  <div class="viewHead row">
+    <b id="zoomName"></b>
+    <button id="size">再放大</button>
+    <button class="closeImg" id="closeImg" aria-label="关闭大图"><svg class="ico" aria-hidden="true"><use href="#icon-close"/></svg></button>
+  </div>
+  <div id="pan"><img id="magnified" alt=""></div>
+</dialog>
+<script>
+  const entries = /*GUIDE_DATA*/;
+  const get = id => document.getElementById(id)
+  const narrow = matchMedia('(max-width:1120px)')
+  const drawer = get('drawer'), viewer = get('viewer'), list = get('list')
+  const chapter = get('chapter'), search = get('search')
+  const all = entries.map((_, i) => i)
+  const normalize = s => s.normalize('NFKC').toLowerCase().trim()
+  const words = entries.map(e => normalize([e.chapter,e.title,e.route,e.name,e.prompt,e.action,e.observe,e.solve,e.check,e.example,e.reflect].join(' ')))
+  let current = entries.findIndex(e => e.number === location.hash.slice(1))
+  if (current === -1) current = 0
+  let visible = all
+  const navOrder = () => visible.includes(current) ? visible : all
+  for (const name of new Set(entries.map(e => e.chapter))) {
+    const option = document.createElement('option')
+    option.value = option.textContent = name
+    chapter.append(option)
+  }
+
+  function markCurrent(recenter) {
+    const old = list.querySelector('[aria-current]')
+    if (old) old.removeAttribute('aria-current')
+    const active = list.querySelector('[data-index="' + current + '"]')
+    if (!active) return
+    active.setAttribute('aria-current','page')
+    if (!recenter || !list.clientHeight) return
+    const r = active.getBoundingClientRect(), frame = list.getBoundingClientRect()
+    if (r.top < frame.top || r.bottom > frame.bottom)
+      list.scrollTop += r.top - frame.top - (frame.height - r.height) / 2
+  }
+  function display(index, recenter=true) {
+    current = index
+    const e = entries[current]
+    for (const key of ['title','route','prompt','action','name','observe','solve','check','example','reflect'])
+      get(key).textContent = e[key]
+    get('category').textContent = e.chapter
+    get('number').textContent = '图解 ' + e.number
+    get('photo').src = e.image
+    get('photo').alt = e.title + '的游戏画面'
+    get('exampleBox').open = false
+    document.title = e.title + ' · 海河数学奇幻岛图解手册'
+    const order = navOrder(), place = order.indexOf(current)
+    get('current').textContent = place + 1
+    get('total').textContent = order.length
+    get('prev').disabled = place <= 0
+    get('next').disabled = place === order.length-1
+    markCurrent(recenter)
+    window.scrollTo(0,0)
+    try { history.replaceState(null, '', '#' + e.number) } catch {}
+  }
+  function filter() {
+    const terms = normalize(search.value).split(/\s+/).filter(Boolean)
+    visible = all.filter(i => (!chapter.value || entries[i].chapter === chapter.value) &&
+      terms.every(t => /^\d+$/.test(t) ? Number(t) === Number(entries[i].number) : words[i].includes(t)))
+    const nodes = document.createDocumentFragment()
+    let last = ''
+    for (const i of visible) {
+      const e = entries[i]
+      if (e.chapter !== last) {
+        const h = document.createElement('p')
+        h.textContent = last = e.chapter
+        nodes.append(h)
+      }
+      const button = document.createElement('button')
+      button.dataset.index = i
+      const num = document.createElement('span')
+      num.textContent = e.number
+      button.append(num, document.createTextNode(e.title))
+      nodes.append(button)
+    }
+    if (!visible.length) {
+      const empty = document.createElement('p')
+      empty.className = 'empty'
+      empty.textContent = '没有找到这道题。换个短一点的词，或选择全部章节试试。'
+      nodes.append(empty)
+    }
+    list.replaceChildren(nodes)
+    list.scrollTop = 0
+    get('count').textContent = '找到 ' + visible.length + ' 项'
+    get('reset').hidden = !search.value && !chapter.value
+    get('showAll').hidden = get('reset').hidden
+    display(visible.includes(current) || !visible.length ? current : visible[0], false)
+  }
+  function turn(delta) {
+    const order=navOrder(), target=order[order.indexOf(current)+delta]
+    if (target !== undefined) display(target)
+  }
+  list.addEventListener('click', ev=>{
+    const item=ev.target.closest('button[data-index]')
+    if (!item) return
+    display(Number(item.dataset.index))
+    if(drawer.open) drawer.close()
+  })
+  search.addEventListener('input',filter)
+  search.addEventListener('keydown',ev=>{
+    if (ev.key==='Enter' && !ev.isComposing && visible.length) {
+      display(visible[0])
+      if(drawer.open) drawer.close()
+      else list.querySelector('[aria-current]').focus({preventScroll:true})
+    }
+  })
+  chapter.addEventListener('change',filter)
+  get('showAll').onclick = get('reset').onclick = () => { search.value='';chapter.value='';filter();markCurrent(true) }
+  get('prev').onclick = () => turn(-1)
+  get('next').onclick = () => turn(1)
+  get('openIndex').onclick = () => { drawer.showModal();document.body.classList.add('locked');markCurrent(true) }
+  get('closeIndex').onclick = () => drawer.close()
+  drawer.onclick = ev => { if (ev.target===drawer && ev.clientX>drawer.getBoundingClientRect().right) drawer.close() }
+  function syncRail() {
+    if (drawer.open) drawer.close()
+    const target = narrow.matches ? drawer : get('rail')
+    target.append(get('index'))
+    markCurrent(true)
+  }
+  narrow.addEventListener('change',syncRail)
+  function resizeZoom(expanded) {
+    const pic=get('magnified'), pane=get('pan')
+    pic.classList.toggle('large',expanded)
+    pic.style.width = expanded ? Math.max(pic.naturalWidth, get('photo').clientWidth*1.65, pane.clientWidth-24) + 'px' : ''
+    get('size').textContent = expanded ? '还原' : '再放大'
+    pane.scrollTop=0
+    pane.scrollLeft = Math.max(0, (pane.scrollWidth-pane.clientWidth)/2)
+  }
+  function toggleZoom() {resizeZoom(!get('magnified').classList.contains('large'))}
+  get('zoom').onclick = () => {
+    const e=entries[current]
+    get('zoomName').textContent = e.number + '　' + e.title
+    const pic=get('magnified')
+    pic.alt=e.title+'的游戏大图'
+    pic.src=e.image
+    viewer.showModal()
+    document.body.classList.add('locked')
+    resizeZoom(false)
+  }
+  get('size').onclick=toggleZoom
+  get('magnified').onclick=toggleZoom
+  get('closeImg').onclick=()=>viewer.close()
+  get('pan').onclick=ev=>{if(ev.target===get('pan'))viewer.close()}
+  for(const dialog of [viewer,drawer])dialog.addEventListener('close',()=>{
+    if (!viewer.open && !drawer.open) document.body.classList.remove('locked')
+  })
+  document.addEventListener('keydown',ev=>{
+    if(viewer.open||drawer.open||ev.ctrlKey||ev.metaKey||ev.altKey||ev.target.matches('input, select'))return
+    if(ev.key==='ArrowLeft')turn(-1)
+    if(ev.key==='ArrowRight')turn(1)
+  })
+  filter()
+  syncRail()
+</script>
+</body>
+</html>

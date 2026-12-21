@@ -543,7 +543,7 @@ function help() {
   modal(
     '设置与帮助',
     `<div class="helpBox">
-    ${island ? '<h3>怎样探索小岛？</h3><p>点站名接任务，或者点地图任选一站。左下的摇杆能走路，拖动场景可以转向。</p><p>收集木头、石料和星砂，打开背包合成装备。点手册查看掌握情况或重试。</p><p>在建造里选格子，点放置加一层，再看实景。地图里的游乐码头还有烙饼、积木、彩窗等游戏。</p><h3>摆渡和船屋怎么玩？</h3>' : '<h3>小船怎么玩？</h3>'}
+    ${island ? '<h3>怎样探索小岛？</h3><p>点站名接任务，或者点地图任选一站。左下的摇杆能走路，拖动场景可以转向。</p><p>收集木头、石料和星砂，打开背包合成装备。点手册查看掌握情况或重试。</p><p>点「建造」选整栋图纸，点「一键建造」。想逐层放积木，选「自由搭」。点已建楼房还能帮它备料挂灯。</p><p>点右上角「造城接单」看 34 项工程。每项首过和独立验收各增加一个建筑名额。提示和答错会留在复练清单。</p><h3>摆渡和船屋怎么玩？</h3>' : '<h3>小船怎么玩？</h3>'}
     <p>点岸上的码头或站名，按「＋」接一人，按「−」让人回到本站。点另一个码头就能换站。</p>
     <p>看候船牌，核对每站还剩多少人。每站都达标，还要坐满才能出发。</p>
     <p>想盖房子？点小屋，选建材，点一下格子预览，再点一下放好。可以随时撤销。</p></div>
@@ -571,7 +571,7 @@ function help() {
     const incoming = value
     modal(
       '恢复这份进度？',
-      `<p>备份中完成了 ${value.completed.filter(Boolean).length} 趟。${value.adventure ? '另含 ' + value.adventure.marks.filter((m) => m.wins).length + ' 项已完成委托。将替换探索进度、背包、工地和摆渡存档。' : '这是旧版备份，只替换摆渡和船屋，保留小岛进度。'}</p>
+      `<p>备份中完成了 ${value.completed.filter(Boolean).length} 趟。${value.adventure ? '另含 ' + value.adventure.marks.filter((m) => m.wins).length + ' 项已完成委托。' + (value.adventure.harbor ? '造城已交付 ' + value.adventure.harbor.log.count + ' 单，已建 ' + value.adventure.harbor.districts.length + ' 栋。' : '此备份没有造城记录。') + '将替换探索进度、背包、工地和摆渡存档。' : '这是旧版备份，只替换摆渡和船屋，保留小岛进度。'}</p>
     <div class="row"><button data-act="close" class="secondary">取消</button><button id="replace" class="primary">确认恢复</button></div>`,
     )
     $('#replace').onclick = () => {

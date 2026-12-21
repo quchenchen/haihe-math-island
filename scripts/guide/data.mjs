@@ -95,7 +95,7 @@ const groups = [bankGroups, lightGroups, cargoGroups, shopGroups, farmGroups, po
 const stages = ['动手试', '找错处', '独立挑战']
 const arcade = [lookout, mirror, pancake, (n) => mosaic(n, () => {}), gate, bridge]
 const subjects = ['比增加人数', '只比下午', '比总人数', '柱顶一样高', '区分增减', '两根柱子合起来']
-const routes = ['背包', '建造', '地图 → 追星赛 → 起跑', '摆渡 → 右上角的小屋']
+const routes = ['背包', '建造 → 自由搭', '地图 → 追星赛 → 起跑', '摆渡 → 右上角的小屋']
 const quests = [
   '收集材料，给探险配一双疾风靴。',
   '在 12 × 12 的工地搭一个对称小台阶，每格最多 7 层。',

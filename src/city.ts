@@ -66,7 +66,7 @@ export const places = [
 ]
 export const guideSpot = (i: number) => {
   const s = places[i],
-    d = i < 6 ? 4.15 : i === 8 ? 6.5 : i === 9 ? 2.6 : 0
+    d = i < 6 ? 4.15 : i === 7 ? 1.75 : i === 8 ? 6.5 : i === 9 ? 2.6 : 0
   return { x: s.x + Math.sin(s.r) * d, z: s.z + Math.cos(s.r) * d }
 }
 export const starRoute = [
@@ -89,20 +89,126 @@ export function onLand(x: number, z: number) {
     (x >= 26.3 && x < 41.6 && z >= -2.6 && z <= 12.9)
   )
 }
-export function walkable(x: number, z: number) {
-  if (!onLand(x, z) || (Math.abs(x) < 2.22 && z > 20.69)) return false
-  return !places.slice(0, 6).some((s, i) => {
-    const xx = x - s.x,
-      zz = z - s.z
-    return (
-      Math.abs(xx * Math.cos(s.r) - zz * Math.sin(s.r)) < (i === 1 ? 1.65 : 3.38) &&
-      Math.abs(zz * Math.cos(s.r) + xx * Math.sin(s.r)) < 2.27
-    )
-  })
+// Each box uses the local ground plane of its model. Transform once at startup,
+// then only test the few nearby walls. A round body can slide past corners.
+type Wall = { x: number; z: number; hx: number; hz: number; cos: number; sin: number }
+const walls: Wall[] = []
+const buckets = new Map<number, Wall[]>()
+const bucket = (v: number) => Math.floor(v / 5)
+function wall(x: number, z: number, w: number, d: number, station?: number) {
+  const site = station === undefined ? undefined : places[station]
+  const cos = Math.cos(site?.r ?? 0),
+    sin = Math.sin(site?.r ?? 0)
+  if (site) [x, z] = [site.x + x * cos + z * sin, site.z + z * cos - x * sin]
+  const block = { x, z, hx: w / 2, hz: d / 2, cos, sin }
+  walls.push(block)
+  // One extra metre covers both the player and the smaller kitten.
+  const dx = (Math.abs(w * cos) + Math.abs(d * sin)) / 2 + 1
+  const dz = (Math.abs(w * sin) + Math.abs(d * cos)) / 2 + 1
+  for (let i = bucket(x - dx); i <= bucket(x + dx); i++)
+    for (let j = bucket(z - dz); j <= bucket(z + dz); j++) {
+      const key = i * 64 + j
+      const group = buckets.get(key)
+      if (group) group.push(block)
+      else buckets.set(key, [block])
+    }
 }
+// Bottom courses, overhanging counters, hay, crates and the crane post. The
+// thin paving slabs under the buildings stay walkable. Local +z faces the NPC.
+wall(0, 0, 6.5, 4.2, 0)
+wall(0, -0.34, 3.62, 1.94, 1)
+wall(0, -0.34, 3.02, 3.01, 1)
+wall(0, -0.34, 1.94, 3.62, 1)
+wall(0, 1.78, 1.41, 0.74, 1)
+wall(-2, -0.15, 1.36, 1.2, 1)
+wall(-1.5, 1.08, 0.83, 0.84, 1)
+wall(-1.72, -1.65, 0.76, 0.6, 1)
+wall(2, -0.38, 1.36, 1.71, 1)
+wall(1.8, 0.76, 1.04, 0.86, 1)
+wall(0, 0, 6.55, 3.59, 2)
+wall(-2.36, 2.22, 1.7, 0.96, 2)
+wall(3.55, 0.64, 0.45, 0.45, 2)
+wall(0, 0, 5.5, 3.4, 3)
+wall(0, 1.94, 5.99, 1.1, 3)
+wall(0, 0.125, 5.1, 4.05, 4)
+wall(0, -0.11, 5.57, 3.36, 5)
+wall(0, 1.53, 2.11, 0.52, 5)
+
+const trees = [
+  [14, -10],
+  [-14, -10],
+  [16, -6],
+  [-16, -6],
+  [-4, -10],
+  [4, -10],
+  [-6, 16],
+  [6, 16],
+  [-13, 16],
+  [14, 16],
+  [-21, 0],
+  [21, 0],
+  [-19, 12],
+  [19, 10],
+  [-19, -10],
+  [19, -12],
+  [-4, 22],
+  [4, 22],
+  [-5, -33],
+  [5, -33],
+]
+const plazaLamps = [
+  [-4.65, -2],
+  [4.65, -2],
+  [-3.8, 8.25],
+  [3.8, 8.25],
+]
+const flagPosts = [-12, -8, -4, 4, 8, 12]
+for (const [x, z] of trees) wall(x, z, 0.57, 0.57)
+for (const [x, z] of plazaLamps) wall(x, z, 0.81, 0.82)
+for (const x of flagPosts) wall(x, -6, 0.1, 0.1)
+for (const s of [-1, 1]) {
+  for (let i = 0; i < 6; i++) {
+    wall(s * 3.14, 2.84, 0.36, 0.36, i)
+    wall(s * 3.14, -2.42, 0.99, 0.93, i)
+  }
+  wall(s * 3.29, 0.31, 1, 1.5, 4)
+  for (let x = 6; x <= 18; x += 6) {
+    wall(x * s, -14.6, 0.58, 0.58)
+    wall(x * s, 22, 0.58, 0.58)
+  }
+  for (const z of [0.1, 8.9]) wall(6 * s, z, 2.42, 0.69)
+  // North fence, rail and wheel supports. The centre gate opens dynamically.
+  wall(12 * s, -15.45, 18.21, 0.21)
+  wall(2.28 * s, -20.68, 0.31, 9.6)
+  wall(3.35 * s, -24.85, 0.59, 0.71)
+  wall(4.82 * s, -24.68, 1.65, 0.7)
+  wall(2 * s, 21.6, 0.72, 0.68)
+}
+wall(22.5, -15.45, 3.01, 0.11)
+wall(0, 21.55, 3.75, 0.44)
+wall(0, -31, 2.5, 1.57)
+wall(0, -30.16, 0.49, 0.17)
+
+export function walkable(x: number, z: number, radius = 0.47) {
+  if (!onLand(x, z)) return false
+  const nearby = radius <= 1 ? buckets.get(bucket(x) * 64 + bucket(z)) : walls
+  if (!nearby) return true
+  const r2 = radius * radius
+  for (const w of nearby) {
+    const dx = x - w.x,
+      dz = z - w.z
+    const a = Math.max(0, Math.abs(dx * w.cos - dz * w.sin) - w.hx)
+    const b = Math.max(0, Math.abs(dx * w.sin + dz * w.cos) - w.hz)
+    if (a * a + b * b <= r2) return false
+  }
+  return true
+}
+
 export const loot = Array.from({ length: 36 }, (_, i) => {
   const a = ((i % 12) * Math.PI) / 6 + 0.18,
     d = i < 12 ? (i % 2 ? 7.15 : 9.25) : i < 24 ? 12.75 : 17.55
+  // Keep the original pick-up IDs stable. This last crate used to overlap a tree.
+  if (i === 34) return { x: -15.65, z: 15.8, kind: 0 }
   return { x: Math.sin(a) * d, z: Math.cos(a) * d + 4.5, kind: i % 5 === 2 ? 2 : i % 2 }
 }).filter((a) => walkable(a.x, a.z))
 function structure(i: number) {
@@ -298,28 +404,6 @@ export function createCity(scene: T.Scene) {
           )
       }
     }
-  const trees = [
-    [14, -10],
-    [-14, -10],
-    [16, -6],
-    [-16, -6],
-    [-4, -10],
-    [4, -10],
-    [-6, 16],
-    [6, 16],
-    [-13, 16],
-    [14, 16],
-    [-21, 0],
-    [21, 0],
-    [-19, 12],
-    [19, 10],
-    [-19, -10],
-    [19, -12],
-    [-4, 22],
-    [4, 22],
-    [-5, -33],
-    [5, -33],
-  ]
   for (let i = 0; i < trees.length; i++) {
     const [x, z] = trees[i]
     tree(b, x, z, 1.28 + random() * 0.66, i % 4, 0)
@@ -343,12 +427,11 @@ export function createCity(scene: T.Scene) {
     b(i, 0, -15.45, 0.21, 1.12, 0.21, 0x9d6439)
     if (i !== -3) b(i + 1.5, 0.71, -15.45, 3.01, 0.17, 0.11, 0xfab773)
   }
-  for (const x of [-3.8, 3.8])
-    for (const z of [-2.6, 8.25]) {
-      lantern(b, x, z, 0)
-      b(x, 0, z, 0.81, 0.29, 0.82, 0xd6a36b)
-      for (let t = 0; t < 4; t++) flower(b, x + 0.31 * (t - 1.5), 0.31, z - 0.24, t % 2 ? 0xf66b38 : 0xffde45, 0.9)
-    }
+  for (const [x, z] of plazaLamps) {
+    lantern(b, x, z, 0)
+    b(x, 0, z, 0.81, 0.29, 0.82, 0xd6a36b)
+    for (let t = 0; t < 4; t++) flower(b, x + 0.31 * (t - 1.5), 0.31, z - 0.24, t % 2 ? 0xf66b38 : 0xffde45, 0.9)
+  }
   for (const x of [-6, 6])
     for (const z of [0.1, 8.9]) {
       b(x, 0.37, z, 2.42, 0.18, 0.68, 0xbf6d31)
@@ -377,7 +460,7 @@ export function createCity(scene: T.Scene) {
     banners.push(lamp)
     scene.add(lamp)
   }
-  for (let x of [-12, -8, -4, 4, 8, 12]) {
+  for (const x of flagPosts) {
     b(x, 0, -6, 0.1, 4.08, 0.1, 0xac7245)
     if (x === -4 || x === 12) continue
     for (let k = 0; k < 8; k++) {

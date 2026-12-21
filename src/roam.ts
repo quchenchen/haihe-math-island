@@ -1,8 +1,12 @@
+import { advance, clear, safeSpawn, support, type Walker } from './collision'
+import { makeQuay } from './harbor/scenery'
 import { makeKitten } from './kitten'
 import * as T from 'three'
 import { Bricks } from './islands'
 import { createCity, guideSpot, loot, places, walkable, starRoute, onLand } from './city'
 import { lights, type Progress } from './progress'
+
+const staticClear: Walker = walkable
 
 function avatar() {
   const root = new T.Group()
@@ -151,6 +155,7 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
     m.visible = false
     return m
   })
+  const quay = makeQuay(scene)
   const buildGeometry = new T.BoxGeometry()
   const brickwork = new T.InstancedMesh(buildGeometry, new T.MeshLambertMaterial(), 144 * 7 + 144)
   brickwork.receiveShadow = true
@@ -223,31 +228,38 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
     autowalk = -1
   }
   function write() {
-    hooks.get().position = [+x.toFixed(4), +z.toFixed(4), +yaw.toFixed(5)]
+    const p = hooks.get()
+    p.position = [x, z, +yaw.toFixed(5)]
+    const floor = support(p.builds, x, z)
+    if (floor && height >= floor) p.standOn = floor
+    else delete p.standOn
     hooks.save()
   }
   function update(reset = false) {
     const p = hooks.get()
     if (reset) {
       const [px, pz, pr] = p.position
-      if (walkable(px, pz)) {
-        x = px
-        z = pz
-        yaw = pr
-      }
+      const spot = safeSpawn(p.builds, staticClear, px, pz, p.standOn)
+      x = spot.x
+      z = spot.z
+      height = spot.height
+      vy = 0
+      yaw = pr
       stop()
-      height = vy = 0
+      if (px !== x || pz !== z || height !== (p.standOn ?? 0)) write()
       builds()
     }
-    adopted = p.marks.some((m) => m.wins > 0)
-    if (!pet.root.visible && adopted) pet.root.position.set(x - 1.25, 0.04, z + 0.26)
+    quay.sync(p.harbor)
+    adopted = !!p.harbor?.log.count || p.marks.some((m) => m.wins > 0)
+    if (adopted && (reset || !pet.root.visible)) placePet()
     pet.root.visible = adopted
     const flags = lights(p)
     lightCount = flags.filter(Boolean).length
     unlocked = lightCount === 6
-    if (!unlocked && z < -15) {
+    if (!unlocked && z < -15.12) {
       z = -14
       x = 0
+      write()
     }
     if (city) {
       const tiles = p.wharf?.tiles
@@ -289,7 +301,7 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
     }
   }
   function jump() {
-    if (height < 0.06) {
+    if (vy === 0 && Math.abs(height - support(hooks.get().builds, x, z)) < 0.001) {
       vy = hooks.get().worn[1] ? 9 : 6.2
     }
   }
@@ -315,6 +327,7 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
       ctx.setTransform(d, 0, 0, d, 0, 0)
     }
   }
+  let overlook = false
   function go(i: number) {
     if (i === 7 && !unlocked) {
       hooks.say('六站的灯全部亮起后，宝岛的桥就会开放。')
@@ -343,8 +356,10 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
       x = 1.82
       z = 16.75
     }
-    yaw = -r
-    pitch = i === 8 ? 0.52 : i === 6 ? 0.229 : i === 7 ? 0.49 : i === 9 ? 0.36 : 0.315
+    overlook = i === 8 && !!hooks.get().harbor?.districts.length
+    if (overlook) first = false
+    yaw = overlook ? -0.54 : -r
+    pitch = overlook ? 0.65 : i === 8 ? 0.52 : i === 6 ? 0.229 : i === 7 ? 0.49 : i === 9 ? 0.36 : 0.315
     face = Math.PI + r
     height = vy = 0
     stop()
@@ -462,13 +477,32 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
       hooks.arrival(i)
       return
     }
-    if (!walkable(dest.x, dest.z)) return
+    if (!clear(hooks.get().builds, staticClear, dest.x, dest.z, height)) {
+      stop()
+      return
+    }
     to = dest
     autowalk = i
     target.position.set(to.x, 0.08, to.z)
     target.visible = true
   }
   const has = (k: string) => (keys.has(k) ? 1 : 0)
+  function petGoal() {
+    const grid = hooks.get().builds
+    const dx = -1.27 * Math.cos(yaw) - 0.34 * Math.sin(yaw),
+      dz = -1.27 * Math.sin(yaw) + 0.34 * Math.cos(yaw)
+    if (support(grid, x, z, 0.34) > 0) {
+      // Wait beside the platform instead of walking through its side.
+      const foot = pet.root.position
+      if (clear(grid, staticClear, foot.x, foot.z, 0, 0.34) && d2(foot.x, foot.z) < 4) return { x: foot.x, z: foot.z }
+      return safeSpawn(grid, staticClear, x, z)
+    }
+    return advance({ x, z, height: 0, vy: 0 }, grid, staticClear, dx, dz, 0, 0.34)
+  }
+  function placePet() {
+    const from = petGoal()
+    pet.root.position.set(from.x, 0.04, from.z)
+  }
   function simulate(dt: number) {
     const p = hooks.get()
     if (renderer) yaw += (has('KeyL') - has('KeyJ')) * dt * 2.3
@@ -491,6 +525,8 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
     const dist = Math.hypot(vx, vz)
     const was = moving
     moving = dist > 0.05
+    if (moving || racing || first || d2(34, 12.55) > 0.1) overlook = false
+    const lastHeight = height
     if (moving) {
       face = Math.atan2(vx, vz)
       const v = Math.min(dt * (p.worn[0] ? 8.4 : 5.65), to ? dist : 100)
@@ -498,8 +534,7 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
         dz = (v * vz) / dist
       const px = x,
         pz = z
-      if (walkable(x + dx, z)) x += dx
-      if (walkable(x, z + dz)) z += dz
+      ;({ x, z, height, vy } = advance({ x, z, height, vy }, p.builds, staticClear, dx, dz, dt))
       if (z < -15.12 && !unlocked) {
         z = -15
         stop()
@@ -507,10 +542,14 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
         collected = true
       }
       if (z > -13) collected = false
-      if (Math.hypot(x - px, z - pz) < 0.0001) stop()
+      if (Math.hypot(x - px, z - pz) < 0.0001) {
+        if (to && vy === 0) hooks.say('这里有墙，沿着墙边绕过去吧。')
+        if (vy === 0) stop()
+        moving = false
+      }
       if (p.worn[4]) {
         const a = trail[Math.floor(time * 20) % trail.length]
-        a.position.set(x, 0.072, z)
+        a.position.set(x, height + 0.072, z)
         a.visible = true
       }
     }
@@ -519,9 +558,10 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
         m.position.y -= dt * 0.065
         if (m.position.y < 0.02 || !p.worn[4]) m.visible = false
       }
-    vy -= 17 * dt
-    height = Math.max(0, height + vy * dt)
-    if (height === 0) vy = 0
+    if (dist <= 0.05 && (vy !== 0 || height > 0)) {
+      ;({ height, vy } = advance({ x, z, height, vy }, p.builds, staticClear, 0, 0, dt))
+    }
+    if (vy === 0 && lastHeight !== height && !moving) write()
     yaw = yaw % (Math.PI * 2)
     if ((was && !moving) || (Math.abs(yaw - p.position[2]) > 0.15 && drag === -1 && !moving)) write()
     const near = places.map((_, i) => {
@@ -545,13 +585,21 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
     })
     if (adopted) {
       const kitten = pet.root.position
-      const tx = x - 1.27 * Math.cos(yaw) - 0.34 * Math.sin(yaw),
-        tz = z - 1.27 * Math.sin(yaw) + 0.34 * Math.cos(yaw)
-      const dist = Math.hypot(tx - kitten.x, tz - kitten.z)
-      if (dist > 9) kitten.set(tx, 0.04, tz)
-      catWalking = dist > 0.12
-      kitten.x += (tx - kitten.x) * Math.min(1, dt * 5.4)
-      kitten.z += (tz - kitten.z) * Math.min(1, dt * 5.4)
+      if (d2(kitten.x, kitten.z) > 9) placePet()
+      const { x: tx, z: tz } = petGoal()
+      const n = Math.min(1, dt * 5.4)
+      const next = advance(
+        { x: kitten.x, z: kitten.z, height: 0, vy: 0 },
+        p.builds,
+        staticClear,
+        (tx - kitten.x) * n,
+        (tz - kitten.z) * n,
+        0,
+        0.34,
+      )
+      catWalking = Math.hypot(next.x - kitten.x, next.z - kitten.z) > 0.012
+      kitten.x = next.x
+      kitten.z = next.z
       pet.root.rotation.y = catWalking
         ? Math.atan2(tx - kitten.x, tz - kitten.z)
         : Math.atan2(x - kitten.x, z - kitten.z) * 0.69
@@ -587,17 +635,26 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
     const rise = first ? 1.62 : 1.94
     let length = first ? 0 : w / h < 0.85 ? 7.38 : 6.44
     if (length) {
-      for (let d = 1; d < length; d += 0.35) {
+      for (let d = 0.14; d < length; d += 0.15) {
         const a = x - dx * d,
           c = z - dz * d
-        if (onLand(a, c) && !walkable(a, c)) {
-          length = Math.max(0.78, d - 0.82)
+        if (
+          onLand(a, c) &&
+          (!staticClear(a, c, 0.17) ||
+            support(hooks.get().builds, a, c, 0.19) > rise + height + Math.tan(pitch) * d - 0.13)
+        ) {
+          length = Math.max(0, d - 0.25)
           break
         }
       }
     }
-    cam.position.set(x - dx * length, rise + height * 0.77 + Math.tan(pitch) * length, z - dz * length)
-    cam.lookAt(x + dx * 2.3, rise + height * 0.77 - Math.tan(pitch) * 2.3, z + dz * 2.3)
+    cam.position.set(x - dx * length, rise + height + Math.tan(pitch) * length, z - dz * length)
+    cam.lookAt(x + dx * 2.3, rise + height - Math.tan(pitch) * 2.3, z + dz * 2.3)
+    if (overlook) {
+      const range = Math.max(11.6, 10.1 / cam.aspect)
+      cam.position.set(34.7 - dx * range, 3.1 + Math.tan(pitch) * range, 5 - dz * range)
+      cam.lookAt(34.7, 3.1, 5)
+    }
     cam.updateMatrixWorld()
     if (city) {
       // Drop the wheel only when the camera has crossed it behind the avatar.
@@ -608,7 +665,7 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
     you.root.visible = !first && length > 1.28
     you.root.position.set(x, height + 0.041, z)
     you.root.rotation.y = face
-    shade.position.set(x, 0.054, z)
+    shade.position.set(x, support(hooks.get().builds, x, z) + 0.065, z)
     you.limbs.forEach(
       (m, i) => (m.rotation.x = (height > 0.05 ? 0.72 : moving ? Math.sin(time * 13) * 0.66 : 0) * [1, -1, -1, 1][i]),
     )
@@ -672,6 +729,7 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
         col.length ? '#' + colors[col[col.length - 1]].toString(16).padStart(6, '0') : '#b9db68',
       )
     })
+    quay.flat(rect)
     if (hooks.get().wharf?.tiles.length) {
       hooks
         .get()
@@ -700,8 +758,9 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
       c.stroke()
     }
     if (adopted) {
-      rect(x - 1.75, z, 0.9, 0.76, '#ed7827')
-      rect(x - 1.54, z + 0.35, 0.56, 0.41, '#fff7db')
+      const kitten = pet.root.position
+      rect(kitten.x - 0.34, kitten.z - 0.33, 0.68, 0.66, '#ed7827')
+      rect(kitten.x - 0.19, kitten.z, 0.38, 0.32, '#fff7db')
     }
     rect(x - 0.57, z - 0.65 - height * 0.2, 1.14, 1.53, '#186492')
     rect(x - 0.64, z - 1 - height * 0.2, 1.28, 0.88, '#ffbe72')
@@ -723,6 +782,7 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
       })
       position()
       showLights()
+      quay.animate(time)
       renderer.render(scene, cam)
     } else if (ctx) drawFlat(ctx)
     places.forEach((_, i) => {
@@ -785,6 +845,9 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
           lightCount,
           city?.mosaic.userData.version,
           hooks.get().wharf?.clears.join(),
+          hooks.get().harbor?.log.count,
+          brickwork.instanceMatrix.version,
+          overlook,
         ].join()
         if (
           catWalking ||

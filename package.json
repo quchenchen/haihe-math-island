@@ -10,13 +10,15 @@
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "start": "node scripts/serve.mjs",
     "test:browser": "node tests/browser.mjs",
+    "test:harbor": "node tests/harbor-browser.mjs && node tests/harbor-planner-browser.mjs && node tests/harbor-number-browser.mjs",
+    "test:walls": "node tests/walls-browser.mjs",
     "test:route": "node tests/route.mjs",
     "test:methods": "node --experimental-strip-types tests/methods-browser.mjs",
     "start:share": "node scripts/share-server.mjs",
     "test:share": "node tests/share-browser.mjs",
-    "guide": "node --experimental-strip-types scripts/guide/render.mjs",
+    "guide": "node --experimental-strip-types scripts/guide/render.mjs && node scripts/guide/harbor.mjs",
     "guide:shots": "npm run build && node --experimental-strip-types scripts/guide/capture.mjs && npm run guide",
-    "guide:check": "npm run guide -- --check"
+    "guide:check": "node --experimental-strip-types scripts/guide/render.mjs --check && node scripts/guide/harbor.mjs --check"
   },
   "dependencies": {
     "lucide": "^0.562.0",

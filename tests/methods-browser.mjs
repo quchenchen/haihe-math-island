@@ -223,6 +223,7 @@ try {
       await world('map')
       await press(action)
     } else await world(action)
+    if (action==='builder') await page.locator('[data-plan="manual"]').tap()
     await press('tips-' + activity)
     await checkCard(106 + activity)
     await back()

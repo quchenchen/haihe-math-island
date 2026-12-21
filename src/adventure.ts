@@ -1,4 +1,8 @@
 import './adventure.css'
+import { harborBoard, invitation } from './harbor/board'
+import { mountPlanner, isOccupied } from './harbor/planner'
+import { newLog, totals } from './harbor/learning'
+import.meta.glob('./harbor/*.css', { eager: true })
 import { book, tasks, activities } from './methods/catalog'
 import { dismissMethod, showMethod, methodButton, reflect, methodOpen } from './methods/panel'
 import { TRIPS } from './game'
@@ -145,6 +149,7 @@ export function startAdventure(api: Api) {
       ${button('sound', Volume2, '音效', 'is-icon', true)}${button('settings', Settings, '设置与存档', 'is-icon', true)}
     </div></div>
     <button class="story-strip" data-do="quest"></button>
+    <button class="hr-dock" data-do="orders">${icon(Construction, 18)}<b>造城</b></button>
     <div id="race-bar" hidden><div id="race-pointer">${icon(Navigation, 24)}</div><span></span>${button('stop-race', X, '结束寻星', '', true)}</div>
     <div id="is-toast" role="status" hidden></div>
     <div id="joystick" role="group" aria-label="拖动摇杆行走"><div></div></div>
@@ -214,6 +219,7 @@ export function startAdventure(api: Api) {
       bar.querySelector('span')!.textContent =
         '追星 ' + step + ' / ' + starRoute.length + '　' + time.toFixed(1) + ' 秒'
       $('.story-strip').hidden = racing
+      $('.hr-dock').hidden = racing
       context()
       if (step === starRoute.length) {
         fanfare()
@@ -248,7 +254,9 @@ export function startAdventure(api: Api) {
     $('.story-strip').innerHTML =
       `<span>${icon(Star, 19)} ${p.bag[2]}</span><i></i><b>${p.bonus[3] ? '灯会开幕' : total === 6 ? '开启宝岛' : '点亮航灯'}　${total} / 6</b>${icon(ChevronRight, 16)}`
     $('.story-strip').setAttribute('aria-label', '航灯任务 ' + total + ' / 6，已完成 ' + done + ' 项')
-    const missed = reviewList(p).length
+    const backlog = p.harbor ? totals(p.harbor.log).retry : 0
+    $('.hr-dock b').textContent = backlog ? '复练 ' + backlog : '造城接单'
+    const missed = reviewList(p).length + backlog
     const log = $('#island [data-do=journal]')
     log.querySelector('.bubble-dot')?.remove()
     if (missed) log.insertAdjacentHTML('beforeend', '<small class="bubble-dot">' + missed + '</small>')
@@ -260,7 +268,7 @@ export function startAdventure(api: Api) {
     rig.update(true)
     strip()
     context()
-    if (!get().marks.some((m) => m.wins)) {
+    if (!get().marks.some((m) => m.wins) && !get().harbor?.log.count) {
       $('#touch-help').textContent = rig.flat ? '点地面行走，点站名接任务' : '拖动摇杆行走 · 点站名接任务'
       setTimeout(() => ($('#touch-help').textContent = ''), 6500)
     }
@@ -277,6 +285,7 @@ export function startAdventure(api: Api) {
   }
   function sheet(title: string, body: string, back = '', cls = '') {
     rig.stop()
+    if (!panel.open && live()) rig.write()
     panel.className = cls
     const heading = back ? button(back, ChevronLeft, '返回', 'mini-icon', true) : ''
     panel.innerHTML = `<div class="atlas-inner"><div class="atlas-title">${heading}<h2>${title}</h2>${button('close', X, '关闭', 'mini-icon', true)}</div>${body}</div>`
@@ -289,7 +298,7 @@ export function startAdventure(api: Api) {
       '海河探险地图',
       `
       <div class="is-progress">${icon(Star, 20)} <b>航灯 ${lights(p).filter(Boolean).length} / 6</b><span>每组任选一项，点亮本站</span></div>
-      <div class="site-grid">${chapters
+      ${invitation(p.harbor?.log)}<div class="site-grid">${chapters
         .map((ch, i) => {
           const r = report(p, i)
           return raw(
@@ -350,7 +359,7 @@ export function startAdventure(api: Api) {
           .join('')}</div></div>`
         })
         .join('')}</div><div class="is-row">
-      ${button('close', Footprints, '在这里逛逛')}${s === 5 ? button('ferry', Ship, '开船接人', 'is-primary') : button('recommend-' + s, Flag, '接个委托', 'is-primary')}</div>`,
+      ${button('close', Footprints, '在这里逛逛')}${s === 5 ? button('ferry', Ship, '开船接人', 'is-primary') : button('recommend-' + s, Flag, '接个委托', 'is-primary')}</div><button class="hr-link" data-do="sector-${s}">${icon(Hammer, 18)}<b>造城工程单</b><span>练这一站的重点</span>${icon(ChevronRight, 16)}</button>`,
       'map',
     )
   }
@@ -360,7 +369,7 @@ export function startAdventure(api: Api) {
       '海鸥队长的委托',
       `
       ${banner(n === 6 ? '六盏灯都亮了！跨过摩天轮下的大桥，宝箱就在河对岸。' : '今晚要办海河灯会。请你拜访六位伙伴，帮他们解决难题，把跨河大桥的灯点亮。')}
-      <ul class="is-list">
+      ${invitation(get().harbor?.log)}<ul class="is-list">
         <li><b>点站名，或者打开地图</b>。每站有四到五组委托，每组都完成一项，就能点亮这站的灯。</li>
         <li>走近发光的材料自动捡取，在背包里合成装备。想跑快一点，先做一双疾风靴。</li>
         <li>手册里藏着需要再试的委托。卡住可以看提示，奖励照拿。</li>
@@ -544,7 +553,8 @@ export function startAdventure(api: Api) {
         '</div>'
       if (!prev.groups[g].mastered && report(p, s).groups[g].mastered)
         info += '<p class="new-pet">新掌握 · ' + groupNames(s)[g] + '！你已经能在不同情境里独立解决了。</p>'
-      if (before === 0) info += '<p class="new-pet">小橘猫来找你啦！回到岛上，它会跟着你一起探索。</p>'
+      if (before === 0 && !p.harbor?.log.count)
+        info += '<p class="new-pet">小橘猫来找你啦！回到岛上，它会跟着你一起探索。</p>'
       const lit = !was && report(p, s).lit
       if (lit)
         info +=
@@ -650,7 +660,7 @@ export function startAdventure(api: Api) {
       '我的探险手册',
       `
       <div class="is-stats"><span><b>${done}/84</b>完成委托</span><span><b>${mastered}/28</b>掌握题型</span><span><b>${reviews.length}</b>待复习</span></div>
-      <button class="method-shelf" data-do="collection">${icon(BookOpen, 21)}解题方法册<span>按题型查方法</span>${icon(ChevronRight, 17)}</button>
+      ${invitation(p.harbor?.log)}<button class="method-shelf" data-do="collection">${icon(BookOpen, 21)}解题方法册<span>按题型查方法</span>${icon(ChevronRight, 17)}</button>
       <h3 class="subtitle">小猫带路 · 这次可以玩</h3>
       <div class="mini-trip">${nextTrip(p)
         .map((id) => {
@@ -733,11 +743,50 @@ export function startAdventure(api: Api) {
       'journal',
     )
   }
+  function harbor() {
+    const p = get()
+    return p.harbor ?? (p.harbor = { log: newLog(), districts: [] })
+  }
+  const orders = harborBoard({
+    panel,
+    sheet,
+    harbor,
+    plan: builder,
+    save: () => {
+      persist()
+      strip()
+      rig.update()
+    },
+    notify: (ok) => (ok ? fanfare() : api.note(330)),
+  })
   function builder() {
+    if (racing) rig.race(false)
+    const { districts, log } = harbor(),
+      { capacity, unlocked } = totals(log)
+    sheet('海边工地', '<div id="hr-planner"></div>', 'orders', 'harbor-plan')
+    mountPlanner($('#hr-planner'), {
+      grid: get().builds,
+      districts,
+      capacity,
+      mastered: unlocked,
+      save: () => {
+        edits = []
+        selected = -1
+        rig.update(true)
+        persist()
+        api.note(640, 0.16)
+      },
+      supply: (d) => orders.supply(d),
+      study: () => orders.board(),
+      view: () => action('visit'),
+      manual: manualBuilder,
+    })
+  }
+  function manualBuilder() {
     const p = get()
     const unlocked = (i: number) => i < 4 || api.data().completed[i - 4] || report(p, i - 4).done >= 1
     sheet(
-      '海边工地',
+      '自由搭建',
       `
       <div class="method-aux"><b>12 × 12　最高 7 层</b>${methodButton('tips-1', '建造思路')}</div>
       <div class="yard-map">${p.builds.map((stack, i) => raw('cell-' + i, stack.length ? String(stack.length) : '', 'yard-cell' + (i === selected ? ' aim' : ''))).join('')}</div>
@@ -746,11 +795,12 @@ export function startAdventure(api: Api) {
       <p class="is-fine" id="build-msg">先选格子，再点放置。数字表示层数。每站完成一项可解锁一种特别建材。</p>
       <div class="is-row">${button('house', House, '原来的船屋')}${button('visit', Eye, '看实景', 'is-primary')}</div>
     `,
-      'map',
+      'builder',
       'build-site',
     )
     p.builds.forEach((stack, i) => {
       const b = $('[data-do="cell-' + i + '"]')
+      if (isOccupied(p.harbor?.districts, i)) b.classList.add('hr-busy')
       if (stack.length) b.style.background = paints[stack[stack.length - 1]]
       b.setAttribute(
         'aria-label',
@@ -760,6 +810,15 @@ export function startAdventure(api: Api) {
   }
   function modify(act: string, n: number) {
     const p = get()
+    const target = act === 'buildUndo' ? edits[edits.length - 1]?.i : act === 'cell' ? n : selected
+    if (act !== 'paint' && target !== undefined && target >= 0 && isOccupied(p.harbor?.districts, target)) {
+      if (act === 'cell') {
+        selected = -1
+        panel.querySelector('.yard-cell.aim')?.classList.remove('aim')
+      }
+      $('#build-msg').textContent = '这里有整栋建筑。返回海边工地，点它就能搬迁或改建。'
+      return
+    }
     if (act === 'paint') {
       if (n > 3 && !api.data().completed[n - 4] && report(p, n - 4).done === 0) {
         $('#build-msg').innerText = '在' + places[n - 4].name + '完成任一委托，或者完成第 ' + (n - 3) + ' 趟摆渡。'
@@ -796,7 +855,7 @@ export function startAdventure(api: Api) {
       else stack.pop()
     }
     const scroll = panel.scrollTop
-    builder()
+    manualBuilder()
     panel.scrollTop = scroll
     if (act !== 'paint' && act !== 'cell') {
       rig.update(true)
@@ -960,6 +1019,16 @@ export function startAdventure(api: Api) {
         $('#bag-note').textContent = recipes[n].title + (p.worn[n] ? '已装备。' : '已收起。')
         break
       }
+      case 'sector':
+        orders.board(n)
+        break
+      case 'orders':
+        if (racing) rig.race(false)
+        orders.board()
+        break
+      case 'returnOrder':
+        orders.back()
+        break
       case 'builder':
         builder()
         break

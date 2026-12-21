@@ -216,6 +216,7 @@ async function help() {
   await photo(106)
   await tap('close')
   await world('builder')
+  await page.locator('[data-plan="manual"]').click()
   for (const [i, n] of [
     [64, 1],
     [65, 2],

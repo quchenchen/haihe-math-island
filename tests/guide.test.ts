@@ -6,6 +6,7 @@ import test from 'node:test'
 const pages = [
   'README.md',
   'docs/sharing.md',
+  'docs/harbor.md',
   ...readdirSync('docs/guide')
     .filter((file) => file.endsWith('.md'))
     .map((file) => 'docs/guide/' + file),

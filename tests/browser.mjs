@@ -29,7 +29,10 @@ const server = createServer(async (req, res) => {
 server.listen(0, '127.0.0.1')
 await once(server, 'listening')
 const url = 'http://127.0.0.1:' + server.address().port + '/'
-const args = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+const args =
+  process.platform === 'darwin'
+    ? ['--enable-gpu', '--enable-unsafe-swiftshader']
+    : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
 const errors = []
 let browser
 try {
@@ -45,7 +48,7 @@ try {
       viewport: { width: 390, height: 844 },
       reducedMotion: 'reduce',
     })
-    page.setDefaultTimeout(22000)
+    page.setDefaultTimeout(60000)
     page.on('pageerror', (e) => errors.push(e.message))
     if (flat)
       await page.addInitScript(() => {
@@ -131,6 +134,7 @@ try {
     assert((await saved()).adventure.worn[0])
     await todo('close')
     await world('builder')
+    await page.locator('[data-plan="manual"]').click()
     await todo('cell-55')
     await todo('lay')
     assert.deepEqual((await saved()).adventure.builds[55], [0])

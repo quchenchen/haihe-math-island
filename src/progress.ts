@@ -1,3 +1,6 @@
+import { type Log, totals, validLog } from './harbor/learning.ts'
+import { type District, validDistricts } from './harbor/planner-model.ts'
+
 // Progress is local and timeless. Returning after a long break never removes a prize.
 export const sizes = [5, 5, 5, 5, 4, 4]
 export const offsets = [0, 15, 30, 45, 60, 72]
@@ -17,11 +20,13 @@ export type Progress = {
   crafts: boolean[]
   worn: boolean[]
   position: number[]
+  standOn?: number
   bonus: boolean[]
   day: boolean
   best: number
   last: number
   builds: number[][]
+  harbor?: { log: Log; districts: District[] }
   wharf?: { clears: number[]; tiles: number[] }
 }
 export function newProgress(): Progress {
@@ -54,6 +59,11 @@ function bools(v: unknown, n: number) {
 export function validProgress(v: unknown): v is Progress {
   if (v === null || typeof v !== 'object') return false
   const p = v as Progress
+  if (p.harbor !== undefined) {
+    if (!p.harbor || !validLog(p.harbor.log)) return false
+    const { capacity, unlocked } = totals(p.harbor.log)
+    if (!validDistricts(p.harbor.districts, p.builds, unlocked) || p.harbor.districts.length > capacity) return false
+  }
   if (p.wharf !== undefined) {
     const v = p.wharf
     if (
@@ -95,6 +105,7 @@ export function validProgress(v: unknown): v is Progress {
     typeof p.day === 'boolean' &&
     int(p.best, 9999999) &&
     (p.last === -1 || int(p.last, 83)) &&
+    (p.standOn === undefined || int(p.standOn, 7)) &&
     Array.isArray(p.position) &&
     p.position.length === 3 &&
     p.position.every((n) => Number.isFinite(n) && Math.abs(n) < 100) &&

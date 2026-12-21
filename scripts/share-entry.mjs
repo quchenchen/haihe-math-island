@@ -7,13 +7,15 @@ export const escapeHTML = (s) =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;')
 
-export function landing(name, qr) {
+export function landing(name, qr, keyword = '') {
+  const account = escapeHTML(name)
   const invite =
     name || qr
       ? `
-    <details><summary>从公众号获取邀请</summary>
-      <p>在${name ? '公众号「' + escapeHTML(name) + '」' : '下方公众号'}的对话框中发送 <b>海河</b>，查看邀请链接或邀请码。</p>
-      ${qr ? '<img class="qr" src="/wechat-qr" alt="公众号二维码"><small>在微信中可长按识别二维码</small>' : ''}
+    <details><summary>微信公众号${name ? ' · ' + account : ''}</summary>
+      ${name ? '<p>在微信里搜索公众号「' + account + '」。</p>' : ''}
+      ${qr ? '<img class="qr" src="/wechat-qr" alt="' + account + ' 公众号二维码"><small>在微信里长按图片识别，或用另一台设备的微信扫一扫。</small>' : ''}
+      ${keyword ? '<p>在公众号对话框中发送「<b>' + escapeHTML(keyword) + '</b>」，查看邀请链接或邀请码。</p>' : ''}
     </details>`
       : ''
   return `<!doctype html>
@@ -69,8 +71,8 @@ export function landing(name, qr) {
   details[open] summary:after{transform:rotate(225deg);margin-bottom:0}
   details p{font-size:15px;line-height:1.6;margin:8px 0}
   details b{color:#00645d}
-  .qr{display:block;max-width:100%;width:168px;height:auto;margin:10px auto;background:white;padding:6px;border-radius:8px}
-  small{display:block;color:#4b6e7a}
+  .qr{display:block;width:min(240px,100%);height:auto;margin:10px auto;background:white;border-radius:8px;-webkit-touch-callout:default}
+  small{display:block;color:#4b6e7a;line-height:1.6}
   footer{margin:25px auto 0;color:#114457;font-size:13px;font-weight:650;background:#edfeffe0;border-radius:16px;
     display:inline-block;padding:7px 15px;line-height:1.5}
   :focus-visible{outline:3px solid #0d7793;outline-offset:3px}

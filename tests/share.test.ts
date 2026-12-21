@@ -69,7 +69,7 @@ test('匿名访问只能看到家长入口，公开脚本没有邀请码，游�
     assert.equal(result.status, 200)
     const html = await result.text()
     assert.match(html, /家长入口/)
-    assert.doesNotMatch(html, /gameMarker|id="game"|assets\/|从公众号获取邀请/)
+    assert.doesNotMatch(html, /gameMarker|id="game"|assets\/|<details>|CozeAI|\/wechat-qr/)
     assert(!html.includes(example))
     assert.match(result.headers.get('cache-control')!, /no-store/)
     assert.match(result.headers.get('content-security-policy')!, /worker-src 'none'/)
@@ -164,6 +164,7 @@ test('自动生成的码只写入私有目录，重新启动仍可用，环境�
   assert(one.invitation === one.url + '#invite=' + persisted)
   assert(one.message.includes('被关注回复文案'))
   assert(one.message.includes('关键词「海河」自动回复文案') && one.message.includes(one.invitation))
+  assert.doesNotMatch(one.message, /以后发送/)
   const override = await start()
   assert.equal((await override.post(persisted)).status, 401)
   const next = await start({ PLAY_CODE: undefined })
@@ -187,7 +188,9 @@ test('HTTPS 入口启用 Secure，可选公众号名转义、二维码只提供�
   const { post, get, invitation } = await start({ PUBLIC_URL: origin, WECHAT_NAME: '<测试号>"&', WECHAT_QR: image })
   assert(invitation.startsWith(origin + '/#invite='))
   const entry = await (await get('')).text()
-  assert.match(entry, /&lt;测试号&gt;/)
+  assert.match(entry, /<summary>微信公众号 · &lt;测试号&gt;&quot;&amp;<\/summary>/)
+  assert.match(entry, /长按图片识别/)
+  assert.doesNotMatch(entry, /发送|从公众号获取邀请|CozeAI/)
   assert(!entry.includes(image))
   const qr = await get('wechat-qr')
   assert.equal(qr.headers.get('content-type'), 'image/png')
@@ -198,4 +201,32 @@ test('HTTPS 入口启用 Secure，可选公众号名转义、二维码只提供�
   const headers = { cookie: reply.headers.get('set-cookie')!.split(';')[0] }
   const game = await (await get('', { headers })).text()
   assert.match(game, /<meta name="haihe-wechat" content="&lt;测试号&gt;&quot;&amp;" data-qr="1">/)
+
+  const onlyQR = await start({ WECHAT_QR: image, WECHAT_KEYWORD: '   ' })
+  const html = await (await onlyQR.get('')).text()
+  assert.match(html, /<summary>微信公众号<\/summary>/)
+  assert.match(html, /src="\/wechat-qr"/)
+  assert.doesNotMatch(html, /发送|搜索公众号/)
+})
+
+test('只配置公众号名时可搜索，明确设置关键词后才提示获取邀请', async (t) => {
+  const { start } = await sandbox(t)
+  const account = { WECHAT_NAME: '测试名称' }
+  const basic = await start(account)
+  const page = await (await basic.get('')).text()
+  assert.match(page, /搜索公众号「测试名称」/)
+  assert.doesNotMatch(page, /发送|\/wechat-qr|长按图片识别/)
+  const unnamed = await start({ WECHAT_KEYWORD: '没有账号' })
+  assert.doesNotMatch(await (await unnamed.get('')).text(), /<details>|没有账号/)
+
+  const keyword = '试试"<>&'
+  const configured = await start({ ...account, WECHAT_KEYWORD: '  ' + keyword + '  ' })
+  const entry = await (await configured.get('')).text()
+  assert.match(entry, /发送「<b>试试&quot;&lt;&gt;&amp;<\/b>」/)
+  assert.doesNotMatch(entry, /试试"<>&|\/wechat-qr/)
+  assert(configured.message.includes('以后发送「' + keyword + '」'))
+  assert(configured.message.includes('关键词「' + keyword + '」自动回复文案'))
+  const cookie = (await configured.post()).headers.get('set-cookie')!.split(';')[0]
+  const game = await (await configured.get('', { headers: { cookie } })).text()
+  assert.match(game, /content="测试名称" data-qr="0" data-keyword="试试&quot;&lt;&gt;&amp;"/)
 })

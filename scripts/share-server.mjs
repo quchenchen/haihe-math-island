@@ -69,12 +69,14 @@ async function pages(dist, env) {
   ])
   if (env.WECHAT_QR) exposed.set('/wechat-qr', await qrFile(env.WECHAT_QR))
   const name = env.WECHAT_NAME?.trim() || ''
-  const gate = landing(name, !!env.WECHAT_QR)
+  const keyword = name || env.WECHAT_QR ? env.WECHAT_KEYWORD?.trim() || '' : ''
+  const keywordAttr = keyword ? ' data-keyword="' + escapeHTML(keyword) + '"' : ''
+  const gate = landing(name, !!env.WECHAT_QR, keyword)
   const game = (await read('index.html')).replace(
     '<head>',
     () => `<head>
     <meta name="haihe-share" content="1">
-    <meta name="haihe-wechat" content="${escapeHTML(name)}" data-qr="${env.WECHAT_QR ? 1 : 0}">
+    <meta name="haihe-wechat" content="${escapeHTML(name)}" data-qr="${env.WECHAT_QR ? 1 : 0}"${keywordAttr}>
     <script src="/invite.js"></script>`,
   )
   // Only the assets actually referenced by this build are served. The URL never becomes a file path.
@@ -87,7 +89,7 @@ async function pages(dist, env) {
   }
   if (![...assets.keys()].some((k) => k.endsWith('.js'))) throw Error('没有发现游戏入口，请先运行 npm run build。')
   assets.set('/licenses.txt', ['text/plain', await read('licenses.txt')])
-  return { assets, exposed, gate, game }
+  return { assets, exposed, gate, game, keyword }
 }
 
 function parseURL(value) {
@@ -115,7 +117,7 @@ export async function startShare({
   const external = env.PUBLIC_URL ? parseURL(env.PUBLIC_URL) : null
   const secure = external?.protocol === 'https:'
   const cookie = secure ? '__Host-haihe_invite' : 'haihe_invite'
-  const { assets, exposed, gate, game } = await pages(dist, env)
+  const { assets, exposed, gate, game, keyword } = await pages(dist, env)
   const code = await inviteCode(env, stateDir)
   const expected = Buffer.from(code)
   const sessions = new Map()
@@ -229,9 +231,14 @@ export async function startShare({
     '新读者 · 被关注回复文案',
     '欢迎来海河数学奇幻岛！点下面的邀请，带孩子来海河开第一趟船吧。',
     invitation,
-    '如果链接没有自动登岛，请打开 ' + publicURL + ' 并输入 ' + code + '。以后发送“海河”可以找回入口。',
+    '如果链接没有自动登岛，请打开 ' +
+      publicURL +
+      ' 并输入 ' +
+      code +
+      '。' +
+      (keyword ? '以后发送「' + keyword + '」可以找回入口。' : ''),
     '',
-    '关键词「海河」自动回复文案',
+    keyword ? '关键词「' + keyword + '」自动回复文案' : '关键词「海河」自动回复文案（示例，需在公众号后台自行设置）',
     '欢迎来海河数学奇幻岛！点开邀请就能登岛 👇',
     invitation,
     '如果没有自动登岛，请打开 ' + publicURL + ' 并输入邀请码 ' + code,

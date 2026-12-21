@@ -2,6 +2,7 @@
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { pathToFileURL } from 'node:url'
+import { readFile } from 'node:fs/promises'
 
 const browser = await chromium.launch({
   headless: true,
@@ -35,6 +36,19 @@ try {
       .first()
       .tap()
   const world = (key) => press(key, '#island')
+  await world('settings')
+  const account = page.locator('.family-account')
+  assert.equal(await account.getAttribute('open'), null)
+  await account.locator('summary').tap()
+  assert.match(await account.innerText(), /CozeAI/)
+  assert.doesNotMatch(await account.innerText(), /发送|获取邀请/)
+  const qr = await account.locator('img').evaluate(async (img) => {
+    await img.decode()
+    return img.src
+  })
+  assert.equal(qr, 'data:image/png;base64,' + (await readFile('docs/images/cozeai-wechat.png')).toString('base64'))
+  await page.locator('#popup [data-act="close"]').tap()
+  console.log('PASS standalone QR matches the public original offline')
   await world('map')
   await press('race')
   await press('start-race')

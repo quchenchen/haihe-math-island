@@ -1710,7 +1710,9 @@ button:active:not(:disabled) {
   padding: 4px 15px;
 }
 .family-account summary {
-  padding-block: 11px;
+  overflow-wrap: anywhere;
+  font-weight: 750;
+  padding-block: 12px;
   cursor: pointer;
   font-size: 15px;
 }
@@ -1725,6 +1727,17 @@ button:active:not(:disabled) {
   margin: 12px auto;
   background: white;
   display: block;
-  width: min(180px, 100%);
+  width: min(240px, 100%);
+  height: auto;
+  border-radius: 12px;
   -webkit-touch-callout: default;
+  user-select: auto;
+  -webkit-user-select: auto;
+}
+.family-account .scan-tip {
+  color: #386660;
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.6;
+  text-wrap: pretty;
 }

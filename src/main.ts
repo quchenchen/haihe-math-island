@@ -1,5 +1,6 @@
 import { startAdventure } from './adventure'
 import './style.css'
+import cozeQR from '../docs/images/cozeai-wechat.png?inline'
 import { charts, activities } from './methods/catalog'
 import { ferryMethods } from './methods/island'
 import { dismissMethod, showMethod, reflect, methodButton, methodOpen } from './methods/panel'
@@ -499,22 +500,38 @@ function log() {
     <p class="fine">用提示也可以拿到建材。下次自己试试不同的接法吧！</p>`,
   )
 }
-// The invite service supplies public account details in the HTML, never a
-// password or a client-side assertion that the visitor follows the account.
+// The household and offline builds share one local image. Even an empty
+// share-service configuration overrides it so other hosts can opt out.
 function parentChannel() {
   const info = document.querySelector<HTMLMetaElement>('meta[name="haihe-wechat"]')
-  if (!info || (!info.content && info.dataset.qr !== '1')) return
+  const account = info ? info.content : 'CozeAI'
+  const image = info ? (info.dataset.qr === '1' ? '/wechat-qr' : '') : cozeQR
+  if (!account && !image) return
+  const keyword = info?.dataset.keyword
   const details = document.createElement('details')
   details.className = 'family-account'
-  details.innerHTML = '<summary>给家长 · 微信公众号</summary><p></p>'
-  const who = info.content ? '在微信搜索公众号「' + info.content + '」' : '在微信中长按识别下方二维码'
-  details.querySelector('p')!.textContent =
-    who + '，发送“海河”可再次获取游戏入口。是否关注由家长决定，游戏进度保存在本机。'
-  if (info.dataset.qr === '1') {
+  const summary = document.createElement('summary')
+  summary.textContent = '给家长 · ' + (account ? account + ' 公众号' : '微信公众号')
+  const description = document.createElement('p')
+  const search = account ? '在微信里搜索公众号「' + account + '」。' : ''
+  description.textContent =
+    search + (keyword ? '在公众号对话框发送「' + keyword + '」可获取邀请。' : '是否关注由家长决定，不影响游玩。')
+  details.append(summary, description)
+  if (image) {
     const img = document.createElement('img')
-    img.alt = '微信公众号二维码'
-    img.src = '/wechat-qr'
-    details.append(img)
+    img.alt = (account ? account + ' ' : '') + '微信公众号二维码'
+    img.src = image
+    const tip = document.createElement('p')
+    tip.className = 'scan-tip'
+    tip.textContent = '用微信扫一扫，或截屏后从「扫一扫」的相册中识别。'
+    details.append(img, tip)
+    img.addEventListener('load', () => {
+      if (details.open && details.isConnected) details.scrollIntoView({ block: 'nearest' })
+    })
+    img.addEventListener('error', () => {
+      img.remove()
+      tip.textContent = account ? '二维码暂时无法显示，请按上面的名称搜索。' : '二维码暂时无法显示，请稍后再试。'
+    })
   }
   details.addEventListener('toggle', () => {
     if (details.open) details.scrollIntoView({ block: 'nearest' })

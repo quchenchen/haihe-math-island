@@ -1,0 +1,229 @@
+.dg-board {
+  min-width: 0;
+  max-width: 100%;
+  color: #204461;
+}
+.dg-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  pointer-events: none;
+}
+.dg-fig {
+  width: min(100%, 360px);
+  margin-inline: auto;
+  background: #f4fbfd;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px #cce5ef;
+}
+.dg-draw {
+  touch-action: none;
+  cursor: crosshair;
+}
+.dg-tools,
+.dg-adjust,
+.dg-sum,
+.dg-select {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 9px auto;
+}
+.dg-tools,
+.dg-sum {
+  flex-wrap: wrap;
+}
+.dg-key,
+.dg-board select {
+  min-height: 42px;
+  min-width: 42px;
+  padding: 5px 10px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 750;
+  color: #194c66;
+  background: white;
+  border: 2px solid #afdbdf;
+  box-shadow: 0 2px 0 #91c7cf;
+}
+.dg-key[aria-pressed='true'] {
+  background: #087e80;
+  color: white;
+  border-color: #006e74;
+  box-shadow: 0 2px 0 #00575d;
+}
+.dg-caption {
+  text-align: center;
+  color: #235771;
+  font-size: 14px;
+  margin: 9px auto;
+  line-height: 1.46;
+}
+.dg-board .task-options {
+  justify-content: center;
+  margin: 8px auto;
+}
+.dg-board .task-options button {
+  font-size: 15px;
+  padding: 8px;
+  min-height: 42px;
+}
+.dg-fold {
+  display: grid;
+  grid-template-columns: minmax(38px, 68px) minmax(96px, 162px) auto;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding-block: 3px;
+  border-bottom: 1px dashed #bddee4;
+}
+.dg-fold-pic {
+  min-width: 0;
+}
+.dg-board .dg-fold .task-input,
+.dg-board .dg-sum .task-input {
+  gap: 3px;
+  flex-wrap: nowrap;
+  font-size: 14px;
+}
+.dg-board .dg-fold .task-input input,
+.dg-board .dg-sum .task-input input {
+  padding: 4px;
+  min-width: 44px;
+  max-width: 72px;
+  font-size: 17px;
+  min-height: 40px;
+}
+.dg-board .dg-sum .task-input input {
+  width: 48px;
+}
+.dg-select select,
+.dg-fold select {
+  font-size: 14px;
+  padding: 6px;
+}
+.dg-select span {
+  font-size: 15px;
+}
+.dg-grid {
+  width: min(100%, 376px);
+  position: relative;
+  margin-inline: auto;
+}
+.dg-grid .dg-key,
+.dg-dial .dg-key {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  width: min(14%, 42px);
+  aspect-ratio: 1;
+}
+.dg-grid .dg-key.dg-lit {
+  background: #ffe6a3;
+  border-color: #eea536;
+  box-shadow: 0 2px 0 #cf8021;
+}
+.dg-groups {
+  display: grid;
+  gap: 5px;
+}
+.dg-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-radius: 10px;
+  padding: 4px;
+  font-size: 13px;
+  background: #eef8fa;
+  min-height: 42px;
+}
+.dg-group b {
+  color: #086467;
+  min-width: 20px;
+  text-align: center;
+}
+.dg-group .dg-stamp {
+  width: 35px;
+  min-width: 35px;
+  min-height: 33px;
+  padding: 3px;
+  border: 1px solid #c5dfe4;
+  box-shadow: none;
+  border-radius: 8px;
+}
+.dg-stamp .dg-svg {
+  max-height: 25px;
+}
+.dg-dial {
+  position: relative;
+  width: min(92%, 244px);
+  margin-inline: auto;
+}
+.dg-dial button.dg-key {
+  width: 18%;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+}
+.dg-dial .dg-key[aria-pressed='true']::before {
+  content: '';
+  display: block;
+  width: 62%;
+  aspect-ratio: 1;
+  border: 2px solid #ffce55;
+  border-radius: 100%;
+  background: #102338;
+}
+.dg-wheels .task-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  max-width: 410px;
+}
+.dg-wheels .task-options button {
+  flex-direction: column;
+  min-width: 0;
+  padding: 2px 2px 5px;
+  gap: 2px;
+}
+.dg-adjust input[type='range'] {
+  min-width: 0;
+  flex: 1 1 auto;
+  accent-color: #087e80;
+  height: 36px;
+  margin: 0 4px;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.dg-adjust {
+  max-width: 360px;
+}
+.dg-adjust .dg-key {
+  font-size: 20px;
+}
+.dg-rulers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+  gap: 12px;
+}
+.dg-track {
+  display: block;
+  margin: 0 auto 6px;
+  width: 78%;
+  background: #deecf4;
+  height: 8px;
+  border-radius: 8px;
+}
+.dg-track i {
+  display: block;
+  height: 100%;
+  background: #087e80;
+  border-radius: 8px;
+}

@@ -10,6 +10,8 @@
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "start": "node scripts/serve.mjs",
     "test:browser": "node tests/browser.mjs",
+    "test:daily:tasks": "node tests/daily-geometry-browser.mjs && node tests/daily-numbers-browser.mjs && node tests/daily-story-browser.mjs",
+    "test:daily": "node --experimental-strip-types tests/daily-full-browser.mjs && node --experimental-strip-types tests/daily-browser.mjs && node --experimental-strip-types tests/daily-sky-browser.mjs",
     "test:playtime": "node tests/playtime-browser.mjs",
     "test:harbor": "node tests/harbor-browser.mjs && node tests/harbor-planner-browser.mjs && node tests/harbor-number-browser.mjs",
     "test:walls": "node tests/walls-browser.mjs",
@@ -17,9 +19,10 @@
     "test:methods": "node --experimental-strip-types tests/methods-browser.mjs",
     "start:share": "node scripts/share-server.mjs",
     "test:share": "node tests/share-browser.mjs",
-    "guide": "node --experimental-strip-types scripts/guide/render.mjs && node scripts/guide/harbor.mjs",
+    "guide": "node --experimental-strip-types scripts/guide/render.mjs && node scripts/guide/harbor.mjs && node scripts/guide/harbor.mjs --daily",
+    "guide:daily": "node --experimental-strip-types scripts/guide/daily.mjs && node scripts/guide/harbor.mjs --daily",
     "guide:shots": "npm run build && node --experimental-strip-types scripts/guide/capture.mjs && npm run guide",
-    "guide:check": "node --experimental-strip-types scripts/guide/render.mjs --check && node scripts/guide/harbor.mjs --check"
+    "guide:check": "node --experimental-strip-types scripts/guide/render.mjs --check && node scripts/guide/harbor.mjs --check && node scripts/guide/harbor.mjs --daily --check"
   },
   "dependencies": {
     "@noble/hashes": "2.5.1",

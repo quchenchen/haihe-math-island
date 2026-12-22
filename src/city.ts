@@ -3,6 +3,7 @@ import { Bricks, tree, flower, lantern } from './islands'
 import { makeLandmark } from './landmarks'
 import { makePassenger, makeFerry } from './models'
 import { seed } from './sky'
+import { skyGround, skyWalk, skyZone } from './daily/sky-map'
 
 export const places = [
   {
@@ -81,6 +82,7 @@ export const starRoute = [
   [0, 1.4],
 ]
 export function onLand(x: number, z: number) {
+  if (skyZone(x)) return skyGround(x, z)
   return (
     (Math.abs(x) <= 22.65 && z >= -15.65 && z <= 23.65) ||
     (Math.abs(x) < 2.24 && z >= -31 && z <= -15) ||
@@ -190,6 +192,7 @@ wall(0, -31, 2.5, 1.57)
 wall(0, -30.16, 0.49, 0.17)
 
 export function walkable(x: number, z: number, radius = 0.47) {
+  if (skyZone(x)) return skyWalk(x, z, radius)
   if (!onLand(x, z)) return false
   const nearby = radius <= 1 ? buckets.get(bucket(x) * 64 + bucket(z)) : walls
   if (!nearby) return true

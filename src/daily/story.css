@@ -1,0 +1,183 @@
+.ds-game {
+  --ds-cold: #127c82;
+  --ds-warm: #955107;
+  display: grid;
+  gap: 10px;
+  color: #164464;
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 650;
+  margin: 10px 0;
+  font-variant-numeric: tabular-nums;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ds-game .task-input {
+  gap: 6px;
+  justify-content: center;
+  font-size: 15px;
+  padding: 3px 0;
+}
+.ds-game .task-input input {
+  min-width: 58px;
+  width: 90px;
+  min-height: 42px;
+  max-width: 145px;
+  padding: 6px 3px;
+}
+.ds-game button {
+  border: 2px solid #c7e1e5;
+  border-radius: 13px;
+  color: #164464;
+  background: #fff;
+  padding: 8px;
+  min-height: 44px;
+  line-height: 1.38;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.ds-game button[aria-pressed='true'] {
+  background: #fff1be;
+  color: #764307;
+  border-color: #efaf32;
+}
+.ds-pick,
+.ds-slots,
+.ds-crates,
+.ds-mice,
+.ds-coupons,
+.ds-letters {
+  display: flex;
+  gap: 7px;
+}
+.ds-pick > *,
+.ds-slots > *,
+.ds-crates > *,
+.ds-mice > *,
+.ds-coupons > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.ds-letters {
+  flex-direction: column;
+}
+.ds-letters button {
+  justify-content: flex-start;
+  padding: 8px 10px;
+  text-align: left;
+}
+.ds-letters button::before {
+  content: '✉';
+  color: var(--ds-cold);
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  line-height: 1;
+  border: 1px dashed var(--ds-cold);
+  flex-shrink: 0;
+}
+.ds-letters button[data-slot='1']::before {
+  content: '1';
+}
+.ds-letters button[data-slot='2']::before {
+  content: '2';
+}
+.ds-slots button {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 3px;
+}
+.ds-slots span {
+  font-size: 13px;
+  font-weight: 600;
+}
+.ds-strip,
+.ds-ticket,
+.ds-route,
+.ds-timeline {
+  padding: 10px 8px;
+  font-size: 13px;
+}
+.ds-timeline > div {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 48px;
+  align-items: center;
+  min-height: 31px;
+}
+.ds-timeline > div:first-child span {
+  position: relative;
+  height: 1.6em;
+}
+.ds-timeline > div:first-child span b {
+  position: absolute;
+  left: var(--ds-show);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.ds-timeline i {
+  position: relative;
+  height: 10px;
+  border-radius: 3px;
+  --ds-end: var(--ds-first);
+  --ds-ink: #189889;
+  background: linear-gradient(to right, var(--ds-ink) var(--ds-end), #c9e3ed var(--ds-end));
+}
+.ds-timeline div:last-child i {
+  --ds-end: var(--ds-last);
+  --ds-ink: #d58a28;
+}
+.ds-timeline i::after {
+  content: '';
+  position: absolute;
+  left: var(--ds-show);
+  top: -11px;
+  height: 32px;
+  border-left: 2px dashed #375d7b;
+}
+.ds-timeline i::before {
+  content: '';
+  position: absolute;
+  left: 12%;
+  height: 100%;
+  width: 4px;
+  border-inline: 2px solid white;
+  transform: skew(-17deg);
+}
+.ds-timeline em {
+  font-style: normal;
+}
+.ds-race {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  text-align: center;
+  padding: 7px 6px;
+  gap: 5px;
+  background: #fff3d9;
+  font-size: 14px;
+  border-radius: 10px;
+  color: #70431c;
+}
+.ds-race b {
+  color: #195069;
+  padding: 4px;
+  border-radius: 4px;
+  border-top: 4px solid #e7914a;
+  background: #fff;
+}
+.ds-early {
+  grid-template-columns: 1.75fr auto 1fr;
+}
+@media (max-width: 430px) {
+  .ds-game button {
+    font-size: 14px;
+  }
+  .ds-pick button {
+    padding: 6px 3px;
+  }
+  .ds-chart button {
+    padding: 0;
+  }
+}

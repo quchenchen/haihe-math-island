@@ -1,6 +1,11 @@
 import { advance, clear, safeSpawn, support, type Walker } from './collision'
 import { makeQuay } from './harbor/scenery'
 import { makeKitten } from './kitten'
+import { mailFleet } from './daily/balloons'
+import { makeBuddy } from './daily/buddies'
+import { createSky, skyPlan } from './daily/sky-view'
+import { nearbyPost, nearestSite, posts, sites, targetPost } from './daily/sky-map'
+import { complete, routes } from './daily/route'
 import * as T from 'three'
 import { Bricks } from './islands'
 import { createCity, guideSpot, loot, places, walkable, starRoute, onLand } from './city'
@@ -81,6 +86,7 @@ export type Hooks = {
   pick: (kind: number) => void
   route: (step: number, time: number) => void
   near: (i: number) => void
+  island: (day: number, post: number, near: boolean) => void
   say: (s: string) => void
 }
 export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
@@ -95,6 +101,17 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
     h = 1,
     downscale = false
   const city = renderer ? createCity(scene) : null
+  const town = new T.Group()
+  if (city) town.add(...scene.children)
+  scene.add(town)
+  const companion = renderer ? makeBuddy(scene) : null
+  const mailTag = document.querySelector<HTMLElement>('#dy-tag')!
+  let sky: ReturnType<typeof createSky> | undefined
+  let site = -1,
+    letter = -1,
+    beside = false
+  const balloons = city ? mailFleet(scene) : null
+  let stamps: boolean[] = []
   const you = avatar(),
     pet = makeKitten()
   pet.root.visible = false
@@ -129,7 +146,7 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
   you.root.traverse((m) => {
     m.castShadow = false
   })
-  scene.add(sun, hue, you.root)
+  scene.add(sun, sun.target, hue, you.root)
   const shade = new T.Mesh(
     new T.CircleGeometry(0.53, 16),
     new T.MeshBasicMaterial({ color: 0x264558, transparent: true, opacity: 0.29, depthWrite: false }),
@@ -235,6 +252,37 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
     else delete p.standOn
     hooks.save()
   }
+  function locate(force = false) {
+    const index = nearestSite(x, z)
+    const changed = index !== site
+    if (!changed && index < 0 && !force) return
+    if (changed || force) {
+      site = index
+      if (site >= 0 && renderer) sky ??= createSky(scene)
+      town.visible = site < 0
+      if (sky) {
+        sky.root.visible = site >= 0
+        if (site >= 0) sky.sync(hooks.get().daily)
+      }
+      const centre = sites[site]
+      sun.target.position.set(centre?.x ?? 0, 0, centre?.z ?? 0)
+      sun.position.set(sun.target.position.x - 15, 30, sun.target.position.z + 12)
+      if (renderer && changed) renderer.shadowMap.needsUpdate = true
+      if (changed) {
+        at = -1
+        hooks.near(-1)
+        trail.forEach((m) => (m.visible = false))
+      }
+    }
+    const near = nearbyPost(x, z)
+    const active = site < 0 ? -1 : near >= 0 ? near : targetPost(hooks.get().daily, site)
+    if (changed || force || active !== letter || beside !== near >= 0) {
+      letter = active
+      beside = near >= 0
+      hooks.island(site, letter, beside)
+      if (site < 0) mailTag.hidden = true
+    }
+  }
   function update(reset = false) {
     const p = hooks.get()
     if (reset) {
@@ -250,7 +298,11 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
       builds()
     }
     quay.sync(p.harbor)
-    adopted = !!p.harbor?.log.count || p.marks.some((m) => m.wins > 0)
+    companion?.equip(p.daily?.buddy ?? 0)
+    locate(true)
+    balloons?.sync(p.daily)
+    if (!city) stamps = routes.map((_, i) => !!p.daily && complete(p.daily, i))
+    adopted = !!p.harbor?.log.count || !!p.daily?.marks.some((m) => m.won) || p.marks.some((m) => m.wins > 0)
     if (adopted && (reset || !pet.root.visible)) placePet()
     pet.root.visible = adopted
     const flags = lights(p)
@@ -363,6 +415,27 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
     face = Math.PI + r
     height = vy = 0
     stop()
+    locate()
+    write()
+  }
+  function fly(i: number) {
+    const goal = sites[i]
+    if (!goal) return
+    if (racing) race(false)
+    stop()
+    release()
+    x = goal.x
+    z = goal.z + 8.5
+    first = overlook = false
+    yaw = 0
+    pitch = 0.214
+    face = Math.PI
+    height = vy = 0
+    locate(true)
+    if (adopted) placePet()
+    // If the next puzzle opens immediately the regular world loop is paused.
+    // Draw the arrival once so it shows the new island behind the sheet.
+    if (w > 1 && h > 1) animate()
     write()
   }
   let racing = false,
@@ -376,6 +449,7 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
     if (start) {
       x = 0
       z = 5
+      locate()
       yaw = 0
       pitch = 0.33
       first = false
@@ -413,7 +487,10 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
     keys.add(e.code)
     if (e.repeat) return
     if (e.code === 'Space') jump()
-    if (!racing && e.code === 'KeyE' && at >= 0) hooks.arrival(at)
+    if (!racing && e.code === 'KeyE' && letter >= 0) {
+      if (beside) hooks.arrival(places.length + letter)
+      else document.querySelector<HTMLButtonElement>('#dy-read')?.click()
+    } else if (!racing && e.code === 'KeyE' && at >= 0) hooks.arrival(at)
   })
   window.addEventListener('keyup', (e) => keys.delete(e.code))
   const stickMove = (e: PointerEvent) => {
@@ -465,8 +542,39 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
     const dest = new T.Vector3()
     if (renderer) {
       ray.setFromCamera(new T.Vector2((ox / w) * 2 - 1, 1 - (oy / h) * 2), cam)
+      if (site >= 0) {
+        // A tap near the top of a box projects many metres beyond its base.
+        // Hit-test the post itself before looking for a walking destination.
+        const s = sites[site]
+        let nearest = Infinity,
+          hit = -1
+        for (const [k, [u, v]] of posts.entries()) {
+          const a = s.x + u,
+            b = s.z + v
+          const bounds = new T.Box3(new T.Vector3(a - 0.7, 0, b - 0.58), new T.Vector3(a + 0.7, 2.2, b + 0.58))
+          if (ray.ray.intersectBox(bounds, dest)) {
+            const distance = dest.distanceToSquared(cam.position)
+            if (distance < nearest) {
+              hit = k
+              nearest = distance
+            }
+          }
+        }
+        if (hit >= 0) {
+          hooks.arrival(places.length + site * 4 + hit)
+          return
+        }
+      }
       if (!ray.ray.intersectPlane(plane, dest)) return
     } else dest.set(x + (ox - w * 0.5) / flatScale(), 0, z + (oy - h * 0.5) / flatScale())
+    if (site >= 0) {
+      const s = sites[site]
+      const k = posts.findIndex(([a, b]) => Math.hypot(s.x + a - dest.x, s.z + b - dest.z) < 1.12)
+      if (k >= 0) {
+        hooks.arrival(places.length + site * 4 + k)
+        return
+      }
+    }
     const i = racing
       ? -1
       : places.findIndex((_, i) => {
@@ -563,6 +671,7 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
     }
     if (vy === 0 && lastHeight !== height && !moving) write()
     yaw = yaw % (Math.PI * 2)
+    locate()
     if ((was && !moving) || (Math.abs(yaw - p.position[2]) > 0.15 && drag === -1 && !moving)) write()
     const near = places.map((_, i) => {
       const s = guideSpot(i)
@@ -687,6 +796,7 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
       tx = Math.max(51, Math.min(w - 51, tx))
       el.hidden = false
     }
+    if (el === mailTag && (ty < 105 || ty > h - 85)) el.hidden = true
     if (!el.hidden)
       el.style.transform = 'translate(-50%,-100%) translate(' + Math.round(tx) + 'px,' + Math.round(ty) + 'px)'
   }
@@ -701,61 +811,72 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
       c.fillStyle = col
       c.fillRect(x, z, w, d)
     }
-    rect(-23, -16, 46, 40, day ? '#a3d654' : '#539080')
-    rect(-7, -37, 14, 12, '#87c252')
-    rect(26, -3, 16, 16, '#9cce50')
-    rect(22, 10, 6, 3.9, '#c58d52')
-    rect(-2, -27, 4, 12, '#ce8d45')
-    c.lineWidth = 2.5
-    c.strokeStyle = '#ffdd94'
-    c.beginPath()
-    c.arc(0, 4, 12, 0, Math.PI * 2)
-    c.stroke()
-    rect(-1.45, -16, 2.9, 39, '#ffe0ac')
-    rect(-22, 3.6, 44, 2.8, '#ffdda1')
-    places.forEach((p, i) => {
-      rect(p.x - 2.35, p.z - 1.8, 4.7, 3.6, '#ffedc6')
-      rect(p.x - 2.35, p.z - 1.83, 4.7, 1.43, p.color)
-      rect(p.x - 0.54, p.z + 0.35, 1.08, 1.47, '#8c523d')
-      const a = guideSpot(i)
-      rect(a.x - 0.33, a.z - 0.66, 0.66, 0.97, p.color)
-    })
-    hooks.get().builds.forEach((col, i) => {
-      rect(
-        28 + (i % 12),
-        -1 + Math.floor(i / 12),
-        0.98,
-        0.98,
-        col.length ? '#' + colors[col[col.length - 1]].toString(16).padStart(6, '0') : '#b9db68',
-      )
-    })
-    quay.flat(rect)
-    if (hooks.get().wharf?.tiles.length) {
-      hooks
-        .get()
-        .wharf!.tiles.forEach((v, i) =>
-          rect(
-            ((i % 10) - 5) * 0.45,
-            19.48 + Math.floor(i / 10) * 0.4,
-            0.45,
-            0.4,
-            ['#fff3d8', '#1896da', '#ffbe26'][v],
-          ),
-        )
-    }
-    if (!unlocked) rect(-2.4, -16, 4.8, 0.37, '#d65032')
-    loot.forEach((l, i) => {
-      if (!hooks.get().picked.includes(i)) {
-        rect(l.x - 0.35, l.z - 0.35, 0.75, 0.75, ['#ac5e30', '#63748a', '#ffc12d'][l.kind])
-      }
-    })
-    if (racing) {
-      const [a, b] = starRoute[step]
-      c.strokeStyle = '#ffee22'
-      c.lineWidth = 0.39
+    if (site >= 0) skyPlan(c, hooks.get().daily)
+    else {
+      rect(-23, -16, 46, 40, day ? '#a3d654' : '#539080')
+      rect(-7, -37, 14, 12, '#87c252')
+      rect(26, -3, 16, 16, '#9cce50')
+      rect(22, 10, 6, 3.9, '#c58d52')
+      rect(-2, -27, 4, 12, '#ce8d45')
+      c.lineWidth = 2.5
+      c.strokeStyle = '#ffdd94'
       c.beginPath()
-      c.arc(a, b, 1.55, 0, Math.PI * 2)
+      c.arc(0, 4, 12, 0, Math.PI * 2)
       c.stroke()
+      rect(-1.45, -16, 2.9, 39, '#ffe0ac')
+      rect(-22, 3.6, 44, 2.8, '#ffdda1')
+      places.forEach((p, i) => {
+        rect(p.x - 2.35, p.z - 1.8, 4.7, 3.6, '#ffedc6')
+        rect(p.x - 2.35, p.z - 1.83, 4.7, 1.43, p.color)
+        rect(p.x - 0.54, p.z + 0.35, 1.08, 1.47, '#8c523d')
+        const a = guideSpot(i)
+        rect(a.x - 0.33, a.z - 0.66, 0.66, 0.97, p.color)
+      })
+      hooks.get().builds.forEach((col, i) => {
+        rect(
+          28 + (i % 12),
+          -1 + Math.floor(i / 12),
+          0.98,
+          0.98,
+          col.length ? '#' + colors[col[col.length - 1]].toString(16).padStart(6, '0') : '#b9db68',
+        )
+      })
+      quay.flat(rect)
+      stamps.forEach((earned, i) => {
+        if (!earned) return
+        const a = (i % 2 ? 1 : -1) * (3.1 + Math.floor(i / 2) * 2.25)
+        const b = 1.8 + (i % 3) * 0.48
+        rect(a - 0.63, b - 0.8, 1.26, 1.1, routes[i].color)
+        rect(a - 0.19, b - 0.8, 0.38, 1.1, '#fff5df')
+        rect(a - 0.32, b + 0.53, 0.64, 0.36, '#984d28')
+      })
+      if (hooks.get().wharf?.tiles.length) {
+        hooks
+          .get()
+          .wharf!.tiles.forEach((v, i) =>
+            rect(
+              ((i % 10) - 5) * 0.45,
+              19.48 + Math.floor(i / 10) * 0.4,
+              0.45,
+              0.4,
+              ['#fff3d8', '#1896da', '#ffbe26'][v],
+            ),
+          )
+      }
+      if (!unlocked) rect(-2.4, -16, 4.8, 0.37, '#d65032')
+      loot.forEach((l, i) => {
+        if (!hooks.get().picked.includes(i)) {
+          rect(l.x - 0.35, l.z - 0.35, 0.75, 0.75, ['#ac5e30', '#63748a', '#ffc12d'][l.kind])
+        }
+      })
+      if (racing) {
+        const [a, b] = starRoute[step]
+        c.strokeStyle = '#ffee22'
+        c.lineWidth = 0.39
+        c.beginPath()
+        c.arc(a, b, 1.55, 0, Math.PI * 2)
+        c.stroke()
+      }
     }
     if (adopted) {
       const kitten = pet.root.position
@@ -764,10 +885,17 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
     }
     rect(x - 0.57, z - 0.65 - height * 0.2, 1.14, 1.53, '#186492')
     rect(x - 0.64, z - 1 - height * 0.2, 1.28, 0.88, '#ffbe72')
+    if (hooks.get().daily?.buddy) {
+      c.fillStyle = '#ffff9b'
+      c.font = 'bold 1.15px system-ui'
+      c.fillText('★', x + 0.65, z - 0.24)
+    }
     c.restore()
   }
   function animate() {
     if (city && renderer) {
+      if (site >= 0) sky?.animate(x, z, reduceMotion ? 0 : time)
+      companion?.follow(x, height, z, yaw, reduceMotion ? 0 : time)
       const { wheel, boat, mascot, banners, gems } = city
       wheel.g.rotation.z = time * 0.074
       wheel.cabins.forEach((c) => (c.rotation.z = -wheel.g.rotation.z))
@@ -783,8 +911,14 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
       position()
       showLights()
       quay.animate(time)
+      if (!reduceMotion) balloons?.drift(time)
       renderer.render(scene, cam)
     } else if (ctx) drawFlat(ctx)
+    if (site >= 0 && letter >= 0) {
+      const [u, v] = posts[letter % 4]
+      const s = sites[site]
+      positionTag(mailTag, s.x + u, s.z + v, 2.45, true)
+    }
     places.forEach((_, i) => {
       const s = guideSpot(i),
         distance = d2(s.x, s.z)
@@ -792,7 +926,7 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
         labels[i],
         s.x,
         s.z,
-        i === 6 ? 2.73 : i === 9 ? 4.9 : 2.23,
+        i === 6 ? (w < 500 ? 3.45 : 2.73) : i === 9 ? 4.9 : 2.23,
         !racing && !(i === 9 && distance < 4.5) && distance < (i === 6 ? 11 : 23) && distance > 1.44,
       )
     })
@@ -846,6 +980,8 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
           city?.mosaic.userData.version,
           hooks.get().wharf?.clears.join(),
           hooks.get().harbor?.log.count,
+          hooks.get().daily?.buddy,
+          hooks.get().daily?.run?.length,
           brickwork.instanceMatrix.version,
           overlook,
         ].join()
@@ -904,5 +1040,5 @@ export function roam(canvas: HTMLCanvasElement, hooks: Hooks) {
   resize()
   update(true)
   frame(performance.now())
-  return { go, jump, toggle, update, race, write, stop, flat: !renderer }
+  return { go, fly, jump, toggle, update, race, write, stop, flat: !renderer }
 }

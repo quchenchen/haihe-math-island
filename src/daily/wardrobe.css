@@ -1,0 +1,169 @@
+.dw-wrap {
+  color: #183e56;
+  container-type: inline-size;
+}
+.dw-summary {
+  border-radius: 18px;
+  padding: 12px 15px;
+  background:
+    radial-gradient(ellipse 65% 65% at 94% 123%, #9bddd7 0 99%, transparent 100%),
+    radial-gradient(ellipse 60% 53% at 18% 131%, #a5e4df 0 99%, transparent 100%),
+    linear-gradient(110deg, #dcf8ee, #c4ebfe);
+}
+.dw-summary > div,
+.dw-summary b {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.dw-summary b {
+  flex: 1;
+  font-size: 17px;
+}
+.dw-summary span {
+  background: #fffc;
+  border-radius: 12px;
+  padding: 3px 10px;
+  color: #126375;
+  font-size: 14px;
+}
+.dw-summary p {
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 5px 0 2px;
+  color: #1c536b;
+}
+.dw-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 8px;
+  margin: 13px 0 16px;
+}
+.dw-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  position: relative;
+  text-align: center;
+  background: white;
+  border: 2px solid #d5e8e6;
+  border-radius: 17px;
+  box-shadow: 0 3px #dae9e6;
+}
+.dw-card.dw-active {
+  border-color: #0b9882;
+  box-shadow: 0 3px #077a72;
+}
+.dw-view {
+  position: relative;
+  overflow: hidden;
+  height: 87px;
+  background:
+    radial-gradient(ellipse 68% 31% at 34% 112%, #fff8 0 99%, transparent 100%),
+    radial-gradient(circle at 14% 29%, #fff9 0 2px, transparent 3px),
+    radial-gradient(circle at 80% 62%, #fffb 0 4px, transparent 5px),
+    linear-gradient(170deg, var(--dw-sky), #ffffffb8), var(--dw-sky);
+  border-radius: 15px 15px 0 0;
+}
+.dw-portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: auto;
+}
+.dw-view span {
+  position: absolute;
+  right: 0;
+  top: 0;
+  color: white;
+  background: #087768;
+  font-size: 11px;
+  border-bottom-left-radius: 12px;
+  padding: 1px 7px 2px;
+}
+.dw-active .dw-portrait {
+  transform: translateY(4px) scale(0.93);
+}
+.dw-owned .dw-float {
+  animation: dw-drift 3.3s ease-in-out infinite;
+}
+@keyframes dw-drift {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dw-owned .dw-float {
+    animation: none;
+  }
+}
+.dw-card h3 {
+  margin: 6px 0 2px;
+  color: #173e58;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.dw-need {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #425f76;
+  margin: 0 3px 7px;
+  flex: 1;
+}
+.dw-card button {
+  border-radius: 11px;
+  min-height: 40px;
+  margin: 0 8px 10px;
+  background: #087d82;
+  color: white;
+  font-size: 14px;
+  padding: 4px;
+  box-shadow: 0 2px #035964;
+}
+.dw-card button:disabled {
+  background: #e9f1f4;
+  color: #526e7c;
+  opacity: 1;
+  box-shadow: none;
+}
+.dw-active button {
+  background: #fff0c0;
+  box-shadow: 0 2px #ecc56f;
+  color: #7b440d;
+}
+.dw-rules {
+  border-radius: 14px;
+  padding: 0 13px;
+  background: #edf6f3;
+  font-size: 14px;
+}
+.dw-rules summary {
+  padding: 10px 0;
+  color: #116079;
+  cursor: pointer;
+}
+.dw-rules p {
+  margin: 0;
+  padding-bottom: 9px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+@container (min-width: 430px) {
+  .dw-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 12px;
+  }
+  .dw-view {
+    height: 106px;
+  }
+  .dw-need {
+    font-size: 13px;
+  }
+  .dw-card h3 {
+    font-size: 17px;
+  }
+  .dw-card button {
+    margin: 0 12px 12px;
+    font-size: 15px;
+  }
+}

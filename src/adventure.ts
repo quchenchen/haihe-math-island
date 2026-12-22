@@ -1,4 +1,6 @@
 import './adventure.css'
+import { dailyBoard } from './daily/panel'
+import { cards, delivered, dueList, required, routes, runTotal, nextLetter } from './daily/route'
 import { harborBoard, invitation } from './harbor/board'
 import { mountPlanner, isOccupied } from './harbor/planner'
 import { newLog, totals } from './harbor/learning'
@@ -55,6 +57,7 @@ import {
   X,
   ArrowUp,
   ArrowRight,
+  Mail,
   ChartNoAxesColumn,
   BadgeCheck,
   CookingPot,
@@ -143,6 +146,17 @@ export function startAdventure(api: Api) {
   root.id = 'island'
   root.innerHTML = `
     <canvas id="walk" aria-label="海河广场。拖动画面转向，点地面行走"></canvas>
+    <button id="dy-tag" data-do="mailbox" hidden></button>
+    <div id="dy-nav" hidden>
+      <button data-do="home">${icon(ChevronLeft, 18)}广场</button>
+      <button data-do="postmap">${icon(Map, 21)}<span><b id="dy-place"></b><small id="dy-island-score"></small></span></button>
+      <button data-do="buddies">${icon(Sparkles, 18)}伙伴</button>
+    </div>
+    <nav id="dy-flight" aria-label="切换邮岛或收信" hidden>
+      <button data-do="airprev" aria-label="上一岛">${icon(ChevronLeft)}</button>
+      <button id="dy-read" data-do="letter">${icon(Mail)}<span></span></button>
+      <button data-do="airnext" aria-label="下一岛">${icon(ChevronRight)}</button>
+    </nav>
     <div class="world-tags">${places.map((p, i) => raw('site-' + i, '<i>' + icon(glyphs[i], 16) + '</i>' + (i === 6 ? '海鸥队长' : p.name), 'place-tag')).join('')}</div>
     <div class="sky-bar"><div class="is-title"><img src="./helm.svg" alt=""><strong>海河<span>数学</span>奇幻岛</strong></div>
     <div class="is-options">
@@ -150,7 +164,8 @@ export function startAdventure(api: Api) {
       ${button('sound', Volume2, '音效', 'is-icon', true)}${button('settings', Settings, '设置与存档', 'is-icon', true)}
     </div></div>
     <button class="story-strip" data-do="quest"></button>
-    <button class="hr-dock" data-do="orders">${icon(Construction, 18)}<b>造城</b></button>
+    <div class="dy-quick"><button class="dy-start" data-do="daily">${icon(Mail, 18)}<b>今日闯关</b></button>
+    <button class="hr-dock" data-do="orders">${icon(Construction, 18)}<b>造城</b></button></div>
     <div id="race-bar" hidden><div id="race-pointer">${icon(Navigation, 24)}</div><span></span>${button('stop-race', X, '结束寻星', '', true)}</div>
     <div id="is-toast" role="status" hidden></div>
     <div id="joystick" role="group" aria-label="拖动摇杆行走"><div></div></div>
@@ -194,12 +209,35 @@ export function startAdventure(api: Api) {
   function fanfare() {
     ;[523, 659, 784, 1046].forEach((k, i) => api.note(k, 0.29, i * 0.09))
   }
+  let skyIsland = -1,
+    skyCard = -1,
+    skyResume = false
   const rig = roam($<HTMLCanvasElement>('#walk'), {
     get,
     save: persist,
     active: top,
     say,
     arrival: (i) => openPlace(i),
+    island: (day, i, near) => {
+      skyIsland = day
+      skyCard = i
+      root.classList.toggle('dy-air', day >= 0)
+      $('#dy-nav').hidden = $('#dy-flight').hidden = day < 0
+      if (day < 0) return
+      const log = get().daily
+      const done = log ? runTotal(log) : 0
+      skyResume = !!log && (done === required || delivered(log, i))
+      $('#dy-place').textContent = '第 ' + (day + 1) + ' 岛 · ' + routes[day].name
+      $('#dy-island-score').textContent = '邮路图 · 全卷 ' + done + '/' + required
+      const card = cards[i]
+      const iconName = log && delivered(log, i) ? Check : card.optional ? Star : Mail
+      $('#dy-tag').innerHTML = icon(iconName, 16) + (card.step + 1) + ' 号信箱'
+      $('#dy-read span').textContent = skyResume
+        ? done === required
+          ? '查看通关纪念'
+          : '继续闯关 · ' + cards[nextLetter(log!)].label
+        : (near ? '收信' : card.optional ? '选做' : '接题') + ' · ' + card.label
+    },
     near: (i) => {
       contact = i
       context()
@@ -220,7 +258,7 @@ export function startAdventure(api: Api) {
       bar.querySelector('span')!.textContent =
         '追星 ' + step + ' / ' + starRoute.length + '　' + time.toFixed(1) + ' 秒'
       $('.story-strip').hidden = racing
-      $('.hr-dock').hidden = racing
+      $('.dy-quick').hidden = racing
       context()
       if (step === starRoute.length) {
         fanfare()
@@ -253,11 +291,11 @@ export function startAdventure(api: Api) {
       total = lights(p).filter(Boolean).length
     const done = p.marks.filter((m) => m.wins).length
     $('.story-strip').innerHTML =
-      `<span>${icon(Star, 19)} ${p.bag[2]}</span><i></i><b>${p.bonus[3] ? '灯会开幕' : total === 6 ? '开启宝岛' : '点亮航灯'}　${total} / 6</b>${icon(ChevronRight, 16)}`
+      `<span>${icon(Star, 19)} ${p.bag[2]}</span><i></i><b><span>${p.bonus[3] ? '灯会开幕' : total === 6 ? '开启宝岛' : '点亮航灯'}</span> ${total} / 6</b>${icon(ChevronRight, 16)}`
     $('.story-strip').setAttribute('aria-label', '航灯任务 ' + total + ' / 6，已完成 ' + done + ' 项')
     const backlog = p.harbor ? totals(p.harbor.log).retry : 0
     $('.hr-dock b').textContent = backlog ? '复练 ' + backlog : '造城接单'
-    const missed = reviewList(p).length + backlog
+    const missed = reviewList(p).length + backlog + (p.daily ? dueList(p.daily).length : 0)
     const log = $('#island [data-do=journal]')
     log.querySelector('.bubble-dot')?.remove()
     if (missed) log.insertAdjacentHTML('beforeend', '<small class="bubble-dot">' + missed + '</small>')
@@ -269,7 +307,12 @@ export function startAdventure(api: Api) {
     rig.update(true)
     strip()
     context()
-    if (!get().marks.some((m) => m.wins) && !get().harbor?.log.count) {
+    if (
+      skyIsland < 0 &&
+      !get().marks.some((m) => m.wins) &&
+      !get().harbor?.log.count &&
+      !get().daily?.marks.some((m) => m.won)
+    ) {
       $('#touch-help').textContent = rig.flat ? '点地面行走，点站名接任务' : '拖动摇杆行走 · 点站名接任务'
       setTimeout(() => ($('#touch-help').textContent = ''), 6500)
     }
@@ -320,6 +363,10 @@ export function startAdventure(api: Api) {
   }
   function openPlace(s: number) {
     if (racing) rig.race(false)
+    if (s >= places.length) {
+      daily.letter(s - places.length)
+      return
+    }
     if (s === 6) {
       guide()
       return
@@ -661,6 +708,7 @@ export function startAdventure(api: Api) {
       '我的探险手册',
       `
       <div class="is-stats"><span><b>${done}/84</b>完成委托</span><span><b>${mastered}/28</b>掌握题型</span><span><b>${reviews.length}</b>待复习</span></div>
+      <button class="hr-link" data-do="daily">${icon(Mail, 20)}<b>今日闯关</b><span>全卷 ${p.daily ? runTotal(p.daily) : 0}/${required}</span>${icon(ChevronRight, 16)}</button>
       ${invitation(p.harbor?.log)}<button class="method-shelf" data-do="collection">${icon(BookOpen, 21)}解题方法册<span>按题型查方法</span>${icon(ChevronRight, 17)}</button>
       <h3 class="subtitle">小猫带路 · 这次可以玩</h3>
       <div class="mini-trip">${nextTrip(p)
@@ -748,6 +796,25 @@ export function startAdventure(api: Api) {
     const p = get()
     return p.harbor ?? (p.harbor = { log: newLog(), districts: [] })
   }
+  function boardFlight(i: number) {
+    close()
+    rig.fly(i)
+  }
+  const daily = dailyBoard({
+    panel,
+    sheet,
+    get,
+    fly: boardFlight,
+    travel: (island) => {
+      if (island !== skyIsland) rig.fly(island)
+    },
+    save: () => {
+      persist()
+      strip()
+      rig.update()
+    },
+    notify: (ok) => (ok ? fanfare() : api.note(330)),
+  })
   const orders = harborBoard({
     panel,
     sheet,
@@ -899,6 +966,36 @@ export function startAdventure(api: Api) {
         break
       case 'quest':
         guide()
+        break
+      case 'daily':
+        if (panel.open) daily.open()
+        else boardFlight(daily.today())
+        break
+      case 'postmap':
+        daily.open(skyIsland)
+        break
+      case 'buddies':
+        daily.wardrobe(skyIsland)
+        break
+      case 'letter':
+        if (skyResume && p.daily) {
+          const next = nextLetter(p.daily)
+          if (next === -1) daily.finish()
+          else {
+            boardFlight(cards[next].island)
+            daily.letter(next)
+          }
+        } else daily.letter(skyCard)
+        break
+      case 'mailbox':
+        daily.letter(skyCard)
+        break
+      case 'airprev':
+      case 'airnext':
+        boardFlight((skyIsland + routes.length + (a === 'airprev' ? -1 : 1)) % routes.length)
+        break
+      case 'post':
+        daily.back()
         break
       case 'home':
         close()
@@ -1090,7 +1187,7 @@ export function startAdventure(api: Api) {
   })
   window.addEventListener('keydown', (e) => {
     if (!top() || e.repeat) return
-    if (e.code === 'KeyM') map()
+    if (e.code === 'KeyM') skyIsland >= 0 ? daily.open(skyIsland) : map()
     if (e.code === 'KeyB') bag()
     if (e.code === 'KeyV') action('view')
   })

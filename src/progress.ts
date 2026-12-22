@@ -1,5 +1,7 @@
 import { type Log, totals, validLog } from './harbor/learning.ts'
 import { type District, validDistricts } from './harbor/planner-model.ts'
+import { type DailyLog, validDaily } from './daily/route.ts'
+import { skyGround } from './daily/sky-map.ts'
 
 // Progress is local and timeless. Returning after a long break never removes a prize.
 export const sizes = [5, 5, 5, 5, 4, 4]
@@ -26,6 +28,7 @@ export type Progress = {
   best: number
   last: number
   builds: number[][]
+  daily?: DailyLog
   harbor?: { log: Log; districts: District[] }
   wharf?: { clears: number[]; tiles: number[] }
 }
@@ -59,6 +62,7 @@ function bools(v: unknown, n: number) {
 export function validProgress(v: unknown): v is Progress {
   if (v === null || typeof v !== 'object') return false
   const p = v as Progress
+  if (p.daily !== undefined && !validDaily(p.daily)) return false
   if (p.harbor !== undefined) {
     if (!p.harbor || !validLog(p.harbor.log)) return false
     const { capacity, unlocked } = totals(p.harbor.log)
@@ -108,7 +112,9 @@ export function validProgress(v: unknown): v is Progress {
     (p.standOn === undefined || int(p.standOn, 7)) &&
     Array.isArray(p.position) &&
     p.position.length === 3 &&
-    p.position.every((n) => Number.isFinite(n) && Math.abs(n) < 100) &&
+    p.position.every((n) => Number.isFinite(n)) &&
+    (p.position.every((n) => Math.abs(n) < 100) ||
+      (Math.abs(p.position[2]) < 100 && skyGround(p.position[0], p.position[1]))) &&
     Array.isArray(p.builds) &&
     p.builds.length === 144 &&
     p.builds.every((col) => Array.isArray(col) && col.length <= 7 && col.every((c) => int(c, 9)))

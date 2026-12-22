@@ -30,7 +30,9 @@ self.addEventListener('fetch',e=>{
 `
 await writeFile('dist/sw.js', sw)
 const licenses = await Promise.all(
-  ['three', 'lucide'].map(async (n) => n + '\n' + (await readFile('node_modules/' + n + '/LICENSE', 'utf8'))),
+  ['three', 'lucide', '@noble/hashes'].map(
+    async (n) => n + '\n' + (await readFile('node_modules/' + n + '/LICENSE', 'utf8')),
+  ),
 )
 licenses.unshift(await readFile('LICENSE', 'utf8'))
 await writeFile('dist/licenses.txt', licenses.join('\n\n'))

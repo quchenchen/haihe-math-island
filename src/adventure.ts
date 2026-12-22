@@ -135,6 +135,7 @@ type Api = {
   note: (key: number, length?: number, delay?: number) => void
   ferry: (house: boolean) => void
   settings: () => void
+  paused: () => boolean
   mute: () => void
 }
 export function startAdventure(api: Api) {
@@ -167,7 +168,7 @@ export function startAdventure(api: Api) {
   const get = () => api.data().adventure ?? (api.data().adventure = newProgress())
   const persist = () => api.store()
   const live = () => document.body.classList.contains('roaming')
-  const top = () => live() && !methodOpen() && !panel.open && !$<HTMLDialogElement>('#popup').open
+  const top = () => live() && !api.paused() && !methodOpen() && !panel.open && !$<HTMLDialogElement>('#popup').open
   let toastTimer = 0,
     contact = -1,
     racing = false,
@@ -1097,6 +1098,11 @@ export function startAdventure(api: Api) {
   return {
     enter,
     live,
+    pause: () => {
+      if (!top()) return
+      rig.stop()
+      rig.write()
+    },
     refresh: () => {
       dismissMethod()
       close()

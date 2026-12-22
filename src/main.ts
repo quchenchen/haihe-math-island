@@ -1,5 +1,6 @@
 import { startAdventure } from './adventure'
 import './style.css'
+import { playtimePanel, timeEntry } from './playtime-panel'
 import cozeQR from '../docs/images/cozeai-wechat.png?inline'
 import { charts, activities } from './methods/catalog'
 import { ferryMethods } from './methods/island'
@@ -78,7 +79,7 @@ const view = (): View => ({
 })
 let audio: AudioContext | undefined
 function note(key = 640, length = 0.14, delay = 0) {
-  if (!data.sound || !window.AudioContext) return
+  if (!data.sound || !window.AudioContext || playtime.dialog.open) return
   try {
     audio ??= new AudioContext()
     if (audio.state === 'suspended') void audio.resume()
@@ -121,7 +122,10 @@ function modal(title: string, body: string, type = '') {
   quiet()
   popup.className = type
   popup.innerHTML = `<div class="sheet"><div class="sheetTitle"><h2>${title}</h2>${btn('close', X, '关闭', 'close', '', 22)}</div>${body}</div>`
-  if (!popup.open) popup.showModal()
+  // A ferry can arrive during a break. Don't put its reward over the time lock.
+  if (!popup.open && playtime.dialog.open) {
+    playtime.dialog.addEventListener('close', () => popup.showModal(), { once: true })
+  } else if (!popup.open) popup.showModal()
 }
 popup.addEventListener('click', (ev) => {
   if (ev.target === popup) popup.close()
@@ -542,7 +546,7 @@ function help() {
   const island = adventure?.live()
   modal(
     '设置与帮助',
-    `<div class="helpBox">
+    `${timeEntry}<div class="helpBox">
     ${island ? '<h3>怎样探索小岛？</h3><p>点站名接任务，或者点地图任选一站。左下的摇杆能走路，拖动场景可以转向。</p><p>收集木头、石料和星砂，打开背包合成装备。点手册查看掌握情况或重试。</p><p>点「建造」选整栋图纸，点「一键建造」。想逐层放积木，选「自由搭」。点已建楼房还能帮它备料挂灯。</p><p>点右上角「造城接单」看 34 项工程。每项首过和独立验收各增加一个建筑名额。提示和答错会留在复练清单。</p><h3>摆渡和船屋怎么玩？</h3>' : '<h3>小船怎么玩？</h3>'}
     <p>点岸上的码头或站名，按「＋」接一人，按「−」让人回到本站。点另一个码头就能换站。</p>
     <p>看候船牌，核对每站还剩多少人。每站都达标，还要坐满才能出发。</p>
@@ -556,6 +560,7 @@ function help() {
     <p class="fine">${(island ? adventure?.flat : isFlat()) ? '当前使用平面模式。' : '当前使用 3D 模式。'}进度存在本机浏览器中，清理数据或换设备前记得备份。</p>
     <input id="file" type="file" accept=".json,application/json" hidden>`,
   )
+  playtime.updateEntry()
   parentChannel()
   $<HTMLInputElement>('#file').onchange = async (e) => {
     const file = (e.target as HTMLInputElement).files?.[0]
@@ -735,6 +740,9 @@ function act(name: string) {
     case 'settings':
       help()
       return
+    case 'playtime':
+      playtime.manage()
+      return
     case 'next':
       popup.close()
       return
@@ -829,7 +837,7 @@ document.addEventListener('click', (e) => {
   }
 })
 window.addEventListener('keydown', (ev) => {
-  if (methodOpen() || popup.open || sailing || adventure?.live()) return
+  if (playtime.dialog.open || methodOpen() || popup.open || sailing || adventure?.live()) return
   if (ev.key === 'Escape') {
     if (building) build()
     else if (data.selected >= 0) choose(-1)
@@ -863,6 +871,7 @@ window.addEventListener('storage', (ev) => {
 
 buildUI()
 tools()
+const playtime = playtimePanel(() => adventure?.pause())
 const openBoat = (house: boolean) => {
   building = house
   if (!boatReady) {
@@ -877,6 +886,7 @@ adventure = startAdventure({
   note,
   ferry: openBoat,
   settings: help,
+  paused: () => playtime.dialog.open,
   mute: () => act('sound'),
 })
 render()

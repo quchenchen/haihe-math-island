@@ -384,9 +384,17 @@ export function launch(view: View) {
   sync(view)
   let then = 0,
     slow = 0
-  const modal = document.querySelector('dialog')!
+  const modal = document.querySelector<HTMLDialogElement>('#popup')!
+  const playtime = document.querySelector<HTMLDialogElement>('#playtime')!
   function tick(now: number) {
-    if (!document.body.classList.contains('roaming') && !document.hidden && !state.building && !modal.open && !calm) {
+    if (
+      !document.body.classList.contains('roaming') &&
+      !document.hidden &&
+      !state.building &&
+      !modal.open &&
+      !playtime.open &&
+      !calm
+    ) {
       const moving = now - moved < 1120
       const delay = moving ? 31 : lean ? 125 : 46
       const elapsed = now - then
